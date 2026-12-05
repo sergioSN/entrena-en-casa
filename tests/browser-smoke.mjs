@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { verifyDefaultMusic } from './browser-default-music.mjs';
 import { verifyVoice } from './browser-voice.mjs';
 import { verifyStretching } from './browser-stretching.mjs';
 import { verifyTreadmill } from './browser-treadmill.mjs';
@@ -444,6 +445,7 @@ try {
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:process.env.UX_SCREENSHOT});
   }
+  await verifyDefaultMusic(browser, url);
   await verifyVoice(browser, url);
   await verifySettings(browser, url);
   await verifyTreadmill(browser, url);

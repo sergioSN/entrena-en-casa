@@ -155,7 +155,9 @@ function selectRoutine({minutes: duration, focus}) {
   document.querySelector(`input[name=focus][value="${focus}"]`).checked = true;
 }
 
+// @linked docs/specs/2026-12-05-default-music-design.md
 const initialSettings = loadSettings(storage);
+let musicExplicit = initialSettings.musicExplicit === true;
 selectRoutine(initialSettings);
 document.querySelector(`input[name=level][value="${initialSettings.level}"]`).checked = true;
 board.checked = initialSettings.board;
@@ -167,13 +169,25 @@ $('save-settings').addEventListener('click', () => {
   const habit = habitualBeforePlan ?? {minutes, focus:selected('focus'), board:board.checked};
   const saved = saveSettings(storage, {
     minutes:habit.minutes, focus:habit.focus, level:selected('level'), music:$('music').checked,
-    style:$('music-style').value, voice:voiceEnabled.checked,
+    style:$('music-style').value, voice:voiceEnabled.checked, musicExplicit,
     board:board.disabled && habitualBeforePlan ? habit.board : board.checked,
   });
   $('settings-status').textContent = saved
     ? habitualBeforePlan ? 'Ajustes guardados. La sesión del plan no sustituye tu rutina habitual.' : 'Ajustes guardados en este navegador.'
     : 'No se pudieron guardar los ajustes en este navegador.';
 });
+
+function persistMusicSettings() {
+  return saveSettings(storage, {...loadSettings(storage), music:$('music').checked, musicExplicit, style:$('music-style').value});
+}
+
+for (const id of ['music', 'music-style']) {
+  $(id).addEventListener('change', () => {
+    if (id === 'music') musicExplicit = true;
+    $('settings-status').textContent = persistMusicSettings() ? '' : 'No se pudo guardar la preferencia de música.';
+    updateSelection();
+  });
+}
 
 voiceEnabled.addEventListener('change', () => {
   voice.cancel();
@@ -261,7 +275,6 @@ async function startMusic() {
   if (request === audioRequest && !playing) {
     quietMusic();
     $('session-music').checked = false;
-    if (workout.activity !== 'treadmill') $('music').checked = false;
     $('music-status').textContent = 'No se pudo reproducir la música. Puedes seguir entrenando sin ella.';
   }
 }
@@ -506,7 +519,7 @@ function pauseClock(fromHidden = false) {
   quietMusic();
 }
 
-document.querySelectorAll('input[name=minutes], input[name=level], input[name=focus], input[name=treadmill-mode], #board, #music, #music-style')
+document.querySelectorAll('input[name=minutes], input[name=level], input[name=focus], input[name=treadmill-mode], #board')
   .forEach(el => el.addEventListener('change', () => {
     $('settings-status').textContent = '';
     updateSelection();
@@ -601,9 +614,12 @@ $('motion-toggle').addEventListener('click', () => {
 });
 motionPreference.addEventListener('change', updateMotion);
 $('session-music').addEventListener('change', () => {
-  if (workout?.activity !== 'treadmill') $('music').checked = $('session-music').checked;
+  $('music').checked = $('session-music').checked;
+  musicExplicit = true;
+  const saved = persistMusicSettings();
   if ($('session-music').checked) void startMusic();
   else quietMusic();
+  if (!saved) $('music-status').textContent = 'No se pudo guardar la preferencia de música.';
 });
 $('history-more').addEventListener('click', () => {
   historyLimit += 12;

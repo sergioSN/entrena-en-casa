@@ -17,7 +17,7 @@ export async function verifyTreadmill(browser,url) {
         localStorage.setItem('entrena-en-casa:weight:v1','{"kg":67}');
         localStorage.setItem('entrena-en-casa:plan:v1','2');
         localStorage.setItem('entrena-en-casa:history:v1','[{"date":"2026-12-01","seconds":90,"kcal":8}]');
-        localStorage.setItem('entrena-en-casa:settings:v1','{"minutes":15,"focus":"upper","level":"standard","board":true,"music":false,"style":"hard","voice":true}');
+        localStorage.setItem('entrena-en-casa:settings:v1','{"minutes":15,"focus":"upper","level":"standard","board":true,"music":false,"musicExplicit":true,"style":"hard","voice":true}');
       });
       await context.setOffline(true);
       await page.reload();
@@ -125,7 +125,6 @@ export async function verifyTreadmill(browser,url) {
 
       await page.locator('#restart').tap();
       await start.tap();
-      await page.locator('#session-music').check();
       await page.clock.fastForward(2500);
       await page.locator('#exit').tap();
       assert.match(await page.locator('#exit-message').textContent(),/controles de la cinta/);

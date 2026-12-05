@@ -22,7 +22,7 @@
 
 ## Peso, música por fases y enlace para compartir
 
-El peso puede recordarse solo en este navegador y olvidarse desde «Ajustar rutina». La música empieza desactivada. Al habilitarla, el estilo de ejercicio se alterna con un fondo suave en las demás fases. El icono «Compartir app» está en la cabecera de Inicio y ofrece el enlace canónico mediante el diálogo del dispositivo o el portapapeles. Si falla la copia, Inicio muestra el enlace seleccionado. [Diseño y criterios](docs/specs/2026-12-05-weight-and-music-design.md)
+El peso puede recordarse solo en este navegador y olvidarse desde «Ajustar rutina». La música está activada por defecto en Ejercicios y Cinta y suena al pulsar Empezar. La elección y el estilo se recuerdan localmente. [Preferencia de música](docs/specs/2026-12-05-default-music-design.md) El icono «Compartir app» está en la cabecera de Inicio y ofrece el enlace canónico mediante el diálogo del dispositivo o el portapapeles. Si falla la copia, Inicio muestra el enlace seleccionado. [Diseño y criterios](docs/specs/2026-12-05-weight-and-music-design.md)
 
 ## Técnica y agarres
 
