@@ -4,8 +4,9 @@ import { SessionClock } from './timer.mjs';
 // @linked docs/specs/2026-12-05-workout-media-design.md
 import { createDemo } from './motion.mjs';
 import { createMusic } from './music.js';
-// @linked docs/specs/2026-12-05-voice-guidance-design.md
-import { createVoice, describeStep } from './voice.mjs';
+// @linked docs/specs/2026-12-05-saved-settings-voice-design.md
+import { createVoice, clipForStep } from './voice.mjs';
+import { loadSettings, saveSettings } from './settings.mjs';
 // @linked docs/specs/2026-12-05-workout-history-design.md
 import { clearHistory, estimateCalories, loadHistory, saveWorkout, weekSummary } from './history.mjs';
 
@@ -25,55 +26,25 @@ const demo = createDemo($('exercise-demo').querySelector('svg'));
 const music = createMusic();
 const voice = createVoice({duck:music.setDucked});
 const voiceEnabled = $('voice-enabled'), repeatVoice = $('repeat-voice');
-voiceEnabled.checked = false;
 let voiceIndex = -1;
-let voiceAvailable = voice.available();
-
-function voiceUnavailable() {
-  return voice.supported
-    ? 'El navegador no ofrece una voz local en español. Puedes seguir las indicaciones en pantalla.'
-    : 'Este navegador no admite la guía por voz. Puedes seguir las indicaciones en pantalla.';
-}
 
 function syncVoiceControls() {
-  repeatVoice.hidden = !voiceEnabled.checked || !voiceAvailable;
+  repeatVoice.hidden = !voiceEnabled.checked;
   repeatVoice.disabled = clock?.status !== 'running' || document.hidden;
 }
 
-function say(text, status) {
-  if (!voiceEnabled.checked || document.hidden) return;
+function say(clip, status) {
+  if (document.hidden) return;
   status.textContent = '';
-  if (!voice.speak(text, () => {
-    status.textContent = 'No se pudo reproducir la guía por voz. Sigue las indicaciones en pantalla.';
-  })) status.textContent = voiceUnavailable();
-  voiceAvailable = voice.available();
-  syncVoiceControls();
+  void voice.play(clip, () => {
+    status.textContent = 'No se pudo reproducir el audio de la guía. Sigue las indicaciones en pantalla.';
+  });
 }
 
-voiceEnabled.addEventListener('change', () => {
-  if (voiceEnabled.checked) say('Guía por voz. Te acompañaré durante la rutina.', $('voice-setup-status'));
-  else {
-    voice.cancel();
-    $('voice-setup-status').textContent = '';
-    syncVoiceControls();
-  }
-});
-
-globalThis.speechSynthesis?.addEventListener?.('voiceschanged', () => {
-  const available = voice.available();
-  if (available === voiceAvailable) return;
-  voiceAvailable = available;
-  syncVoiceControls();
-  if (!voiceEnabled.checked) return;
-  if (!setup.hidden) $('voice-setup-status').textContent = available
-    ? 'Voz local disponible. Se usará al empezar.' : voiceUnavailable();
-  if (!session.hidden) $('voice-session-status').textContent = available
-    ? 'Voz local disponible. Puedes repetir la indicación con el reloj en marcha.' : voiceUnavailable();
-});
-
+$('try-voice').addEventListener('click', () => say('test', $('voice-setup-status')));
 repeatVoice.addEventListener('click', () => {
   if (repeatVoice.disabled || repeatVoice.hidden || session.hidden) return;
-  say(describeStep(steps[clock.index], steps[clock.index + 1]), $('voice-session-status'));
+  say(clipForStep(steps[clock.index]), $('voice-session-status'));
 });
 // @linked docs/specs/2026-12-05-workout-update-design.md
 const previewDemo = createDemo($('preview-demo').querySelector('svg'));
@@ -113,6 +84,7 @@ function restoreWeight() {
   rememberWeight.checked = valid || kg === null;
   forgetWeight.hidden = !rememberWeight.checked;
   weightInput.value = valid ? kg : '';
+  $('weight-status').textContent = valid ? 'Peso guardado automáticamente en este navegador.' : '';
 }
 
 function saveWeightPreference() {
@@ -124,6 +96,9 @@ function saveWeightPreference() {
     else if (weightInput.validity.valid) {
       const kg = weightInput.value === '' ? null : weightInput.valueAsNumber;
       storage.setItem(weightKey, JSON.stringify({kg}));
+      $('weight-status').textContent = kg === null
+        ? 'Se guardará automáticamente al introducir un peso válido.'
+        : 'Peso guardado automáticamente en este navegador.';
     }
     return true;
   } catch {
@@ -164,8 +139,50 @@ window.addEventListener('storage', event => {
   if (event.key === weightKey || event.key === null) restoreWeight();
 });
 
-let preparedPlan = null;
+let preparedPlan = null, habitualBeforePlan;
 const selected = name => document.querySelector(`input[name=${name}]:checked`).value;
+
+function selectRoutine({minutes: duration, focus}) {
+  document.querySelector(`input[name=minutes][value="${duration}"]`).checked = true;
+  document.querySelector(`input[name=focus][value="${focus}"]`).checked = true;
+}
+
+const initialSettings = loadSettings(storage);
+selectRoutine(initialSettings);
+document.querySelector(`input[name=level][value="${initialSettings.level}"]`).checked = true;
+board.checked = initialSettings.board;
+$('music').checked = initialSettings.music;
+$('music-style').value = initialSettings.style;
+voiceEnabled.checked = initialSettings.voice;
+
+$('save-settings').addEventListener('click', () => {
+  const habit = habitualBeforePlan ?? {minutes, focus:selected('focus'), board:board.checked};
+  const saved = saveSettings(storage, {
+    minutes:habit.minutes, focus:habit.focus, level:selected('level'), music:$('music').checked,
+    style:$('music-style').value, voice:voiceEnabled.checked,
+    board:board.disabled && habitualBeforePlan ? habit.board : board.checked,
+  });
+  $('settings-status').textContent = saved
+    ? habitualBeforePlan ? 'Ajustes guardados. La sesión del plan no sustituye tu rutina habitual.' : 'Ajustes guardados en este navegador.'
+    : 'No se pudieron guardar los ajustes en este navegador.';
+});
+
+voiceEnabled.addEventListener('change', () => {
+  voice.cancel();
+  $('settings-status').textContent = '';
+  const saved = saveSettings(storage, {...loadSettings(storage), voice:voiceEnabled.checked});
+  $('voice-setup-status').textContent = saved ? '' : 'No se pudo guardar la preferencia de voz en este navegador.';
+  syncVoiceControls();
+});
+
+function restoreHabitual() {
+  if (habitualBeforePlan) {
+    selectRoutine(habitualBeforePlan);
+    board.checked = habitualBeforePlan.board;
+    habitualBeforePlan = undefined;
+  }
+  preparedPlan = null;
+}
 
 function renderPlan(message = '') {
   const count = getProgress(storage);
@@ -188,7 +205,7 @@ function renderPlan(message = '') {
 
 $('free-training').addEventListener('click', event => {
   event.preventDefault();
-  preparedPlan = null;
+  restoreHabitual();
   updateSelection();
   $('headline').focus({preventScroll:true});
   $('choose').scrollIntoView({block:'start',behavior:'instant'});
@@ -197,8 +214,8 @@ $('plan-prepare').addEventListener('click', () => {
   const index = getProgress(storage);
   const next = PLAN[index];
   if (!next) return;
-  document.querySelector(`input[name=minutes][value="${next.minutes}"]`).checked = true;
-  document.querySelector(`input[name=focus][value="${next.focus}"]`).checked = true;
+  habitualBeforePlan ??= {minutes, focus:selected('focus'), board:board.checked};
+  selectRoutine(next);
   preparedPlan = {index, ...next};
   updateSelection();
   $('headline').focus({preventScroll:true});
@@ -328,7 +345,10 @@ function recordWorkout(ended = false) {
 function updateSelection() {
   minutes = Number(document.querySelector('input[name=minutes]:checked').value);
   const level = selected('level'), focus = selected('focus');
-  if (preparedPlan && (preparedPlan.minutes !== minutes || preparedPlan.focus !== focus)) preparedPlan = null;
+  if (preparedPlan && (preparedPlan.minutes !== minutes || preparedPlan.focus !== focus)) {
+    preparedPlan = null;
+    habitualBeforePlan = undefined;
+  }
   $('plan-prepared').hidden = !preparedPlan;
   $('plan-prepared').textContent = preparedPlan ? `Sesión ${preparedPlan.index + 1} del plan preparada. Puedes adaptar el nivel.` : '';
   board.disabled = level === 'gentle' || focus === 'legs';
@@ -349,7 +369,10 @@ function updateSelection() {
 
 function show(view, heading) {
   for (const pane of [setup, session, finished]) pane.hidden = pane !== view;
-  if (view === setup) updateSelection();
+  if (view === setup) {
+    restoreHabitual();
+    updateSelection();
+  }
   syncWelcome();
   heading.focus();
   scrollTo({top: 0, behavior: 'instant'});
@@ -364,7 +387,7 @@ function render(value, announceFinish = true) {
     quietMusic(true);
     recordWorkout(true);
     show(finished, $('finished-title'));
-    if (announceFinish) say('Sesión terminada. Respira con calma.', $('voice-finished-status'));
+    if (announceFinish && voiceEnabled.checked) say('finish', $('voice-finished-status'));
     return;
   }
   const {step, index} = value;
@@ -391,7 +414,7 @@ function render(value, announceFinish = true) {
   }
   if (value.status === 'running' && index !== voiceIndex) {
     voiceIndex = index;
-    say(describeStep(step, steps[index + 1]), $('voice-session-status'));
+    if (voiceEnabled.checked) say(clipForStep(step), $('voice-session-status'));
   }
   syncVoiceControls();
   updateMotion();
@@ -414,7 +437,11 @@ function pauseClock(fromHidden = false) {
   quietMusic();
 }
 
-document.querySelectorAll('input[name=minutes], input[name=level], input[name=focus], #board, #music').forEach(el => el.addEventListener('change', updateSelection));
+document.querySelectorAll('input[name=minutes], input[name=level], input[name=focus], #board, #music, #music-style')
+  .forEach(el => el.addEventListener('change', () => {
+    $('settings-status').textContent = '';
+    updateSelection();
+  }));
 $('start').addEventListener('click', () => {
   if (!weightInput.validity.valid) {
     $('settings-panel').open = true;

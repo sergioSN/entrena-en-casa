@@ -56,6 +56,8 @@
       <details class="disclosure" id="settings-panel">
         <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2M11 4v4m-4 2v4m7 2v4"/></svg><span>Ajustar rutina</span></summary>
         <div class="disclosure-body">
+        <button type="button" class="quiet" id="save-settings">Guardar ajustes</button>
+        <p class="caption voice-status" id="settings-status" role="status"></p>
         <div class="section-title second"><h3>Zona</h3></div>
         <fieldset class="choices focuses">
           <legend class="sr-only">Zona</legend>
@@ -113,13 +115,13 @@
         </details>
         <div class="weight-row">
           <label for="weight"><b>Peso en kg</b> <span class="caption">(opcional)</span></label>
-          <input type="number" id="weight" inputmode="decimal" min="1" max="500" step="any" aria-describedby="weight-help" placeholder="Ej. 70" autocomplete="off">
+          <input type="number" id="weight" inputmode="decimal" min="1" max="500" step="any" aria-describedby="weight-help weight-status" placeholder="Ej. 70" autocomplete="off">
           <small id="weight-help">Sirve para estimar kcal a partir del tiempo de cada fase. No es una medición.</small>
+          <small id="weight-status" role="status"></small>
         </div>
         <div class="board-row">
           <label class="board-toggle"><input type="checkbox" id="remember-weight"><b>Recordar mi peso en este navegador</b></label>
           <button type="button" class="quiet" id="forget-weight" hidden>Olvidar peso</button>
-          <small id="weight-status" role="status"></small>
         </div>
         <button type="button" class="quiet" id="preview-motion-toggle" aria-controls="preview-demo" aria-expanded="false">Ver animación de ejemplo</button>
         <figure id="preview-demo" class="exercise-demo" hidden>
@@ -140,7 +142,8 @@
           </label>
         </div>
         <div class="board-row">
-          <label class="board-toggle"><input type="checkbox" id="voice-enabled" autocomplete="off" aria-labelledby="voice-label" aria-describedby="voice-help"><span><b id="voice-label">Guía por voz</b><small id="voice-help">Al activarla se prueba una voz local en español.</small></span></label>
+          <label class="board-toggle"><input type="checkbox" id="voice-enabled" checked autocomplete="off" aria-labelledby="voice-label" aria-describedby="voice-help"><span><b id="voice-label">Guía por voz</b><small id="voice-help">Voz incluida en español, también sin conexión.</small></span></label>
+          <button type="button" class="quiet" id="try-voice">Probar voz</button>
           <p class="caption voice-status" id="voice-setup-status" role="status"></p>
         </div>
           <details class="plan-details">
@@ -270,6 +273,6 @@
       <path class="demo-guide"/>
     </svg>
   </template>
-  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 10</small></footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 11</small></footer>
 </body>
 </html>

@@ -4,19 +4,20 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { verifyVoice, verifyNativeVoice } from './browser-voice.mjs';
+import { verifyVoice } from './browser-voice.mjs';
+import { verifySettings } from './browser-settings.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = new URL('../', import.meta.url);
 const prefix = '/entrena-en-casa/';
 const files = [
-  'index.html', 'app.mjs', 'styles.css', 'routines.mjs', 'timer.mjs', 'motion.mjs', 'music.js', 'voice.mjs', 'history.mjs', 'plan.mjs', 'sw.js', 'manifest.webmanifest',
+  'index.html', 'app.mjs', 'styles.css', 'routines.mjs', 'timer.mjs', 'motion.mjs', 'music.js', 'voice.mjs', 'settings.mjs', 'history.mjs', 'plan.mjs', 'sw.js', 'manifest.webmanifest',
   'icons/app.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
-const types = {html:'text/html; charset=utf-8', mjs:'text/javascript; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8', webmanifest:'application/manifest+json', svg:'image/svg+xml', png:'image/png'};
+const types = {html:'text/html; charset=utf-8', mjs:'text/javascript; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8', webmanifest:'application/manifest+json', svg:'image/svg+xml', png:'image/png', mp3:'audio/mpeg'};
 const server = createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
   const file = pathname === prefix ? 'index.html' : pathname.slice(prefix.length);
-  if (!pathname.startsWith(prefix) || !files.includes(file)) return res.writeHead(404).end();
+  if (!pathname.startsWith(prefix) || (!files.includes(file) && !/^voice-audio\/[a-z]+\.mp3$/.test(file))) return res.writeHead(404).end();
   try {
     const body = await readFile(new URL(file, root));
     res.writeHead(200, {'Content-Type': types[file.split('.').at(-1)], 'Cache-Control':'no-store'}).end(body);
@@ -129,7 +130,8 @@ try {
   await page.locator('#settings-panel > summary').click();
   assert.equal(await page.locator('#music').isVisible(), true);
   assert.equal(await page.getByRole('checkbox', {name:'Guía por voz'}).count(), 1);
-  assert.equal(await page.getByRole('checkbox', {name:'Guía por voz'}).isChecked(), false);
+  assert.equal(await page.getByRole('checkbox', {name:'Guía por voz'}).isChecked(), true);
+  await page.getByRole('checkbox', {name:'Guía por voz'}).uncheck();
   await page.locator('#music').check();
   assert.match(await page.locator('#selection-summary').textContent(), /Con música/);
   await page.locator('#music').uncheck();
@@ -441,7 +443,8 @@ try {
     await page.screenshot({path:process.env.UX_SCREENSHOT});
   }
   await verifyVoice(browser, url);
-  await verifyNativeVoice(browser, url);
+  await verifySettings(browser, url);
+
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
   console.log('PASS immediate start at 320/390 px, progressive disclosure, validation, mobile + desktop, board, reduced motion, native phase audio, offline weight, local history, training plan, share fallbacks, grip guide, technique poses and local voice');
