@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = new URL('../', import.meta.url);
 const prefix = '/entrena-en-casa/';
@@ -339,13 +340,68 @@ try {
   await page.clock.fastForward(43100);
   assert.equal(await page.locator('#phase').textContent(), 'Ejercicio');
   await page.reload();
+  // TEC-1–4: inspect native SVG poses and the optional guide at both mobile widths.
+  for (const [width, height] of [[320,640], [390,844]]) {
+    const technique = await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    const demoPage = await technique.newPage();
+    const pictures = process.env.TECHNIQUE_SCREENSHOTS;
+    const capture = async (name, locator = demoPage) => {
+      if (!pictures) return;
+      if (locator === demoPage) await demoPage.evaluate(() => window.scrollTo(0, 0));
+      await locator.screenshot({path:join(pictures, `${width}-${name}.png`)});
+    };
+    await demoPage.goto(url);
+    await demoPage.clock.install();
+    const start = await demoPage.locator('#start').boundingBox();
+    assert.ok(start.y + start.height <= height);
+    await demoPage.locator('#settings-panel > summary').click();
+    const guide = demoPage.locator('#grip-guide');
+    assert.equal(await guide.getAttribute('open'), null);
+    await guide.locator('summary').click();
+    assert.deepEqual(await guide.locator('figcaption').allTextContents(), ['Anchura de hombros','Más juntas','Más separadas']);
+    assert.equal(await demoPage.evaluate(() => document.documentElement.scrollWidth), width);
+    await capture('agarres', guide);
+    await demoPage.getByText('Brazos, pecho y abdomen', {exact:true}).click();
+    await demoPage.getByText('Estándar', {exact:true}).click();
+    await demoPage.locator('#board').check();
+    await demoPage.locator('#start').click();
+    const figure = demoPage.locator('#exercise-demo');
+    await figure.locator('svg.demo-frontal').waitFor();
+    await capture('marcha');
+    const skip = demoPage.locator('#skip');
+    await skip.click();
+    assert.equal(await demoPage.locator('#exercise').textContent(), 'Flexiones con tabla');
+    assert.ok(await figure.locator('.demo-rails').getAttribute('d'));
+    const head = figure.locator('.demo-head');
+    const raised = Number(await head.getAttribute('cy'));
+    await capture('tabla-arriba');
+    await demoPage.getByRole('button', {name:'Animar ejercicio'}).click();
+    await demoPage.clock.runFor(1700);
+    assert.ok(Number(await head.getAttribute('cy')) > raised + 15);
+    await demoPage.locator('#pause').click();
+    const lowered = await head.getAttribute('cy');
+    await demoPage.clock.runFor(500);
+    assert.equal(await head.getAttribute('cy'), lowered);
+    await capture('tabla-abajo');
+    for (let step = 0; step < 4; step++) await skip.click();
+    assert.equal(await demoPage.locator('#exercise').textContent(), 'Plancha de antebrazos');
+    assert.equal(await figure.locator('figcaption').textContent(), 'Mantén la posición');
+    assert.equal(await figure.locator('.demo-equipment').getAttribute('d'), '');
+    assert.equal(await demoPage.locator('#motion-toggle').isVisible(), false);
+    await demoPage.locator('#pause').click();
+    const pose = await figure.locator('.demo-shirt').getAttribute('points');
+    await demoPage.clock.runFor(2000);
+    assert.equal(await figure.locator('.demo-shirt').getAttribute('points'), pose);
+    await capture('plancha');
+    await technique.close();
+  }
   if (process.env.UX_SCREENSHOT) {
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:process.env.UX_SCREENSHOT});
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  console.log('PASS immediate start at 320/390 px, progressive disclosure, validation, mobile + desktop, board, reduced motion, native phase audio, offline weight, local history, training plan and share fallbacks');
+  console.log('PASS immediate start at 320/390 px, progressive disclosure, validation, mobile + desktop, board, reduced motion, native phase audio, offline weight, local history, training plan, share fallbacks, grip guide and technique poses');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

@@ -18,6 +18,7 @@ let steps = [], minutes = 5, clock, interval, lastIndex = -1;
 let interrupted = false, resumeAfterDialog = false, deferredInstall;
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let motionOverride, audioRequest = 0, requestedTrack, workout, historyLimit = 12;
+// @linked docs/specs/2026-12-05-technique-demos-design.md
 const demo = createDemo($('exercise-demo').querySelector('svg'));
 const music = createMusic();
 // @linked docs/specs/2026-12-05-workout-update-design.md
@@ -323,7 +324,8 @@ function render(value) {
     $('phase').textContent = phaseNames[step.kind];
     $('exercise').textContent = step.title;
     const visible = demo.select(step.key);
-    $('exercise-demo').hidden = $('motion-toggle').hidden = !visible;
+    $('exercise-demo').hidden = !visible;
+    $('motion-toggle').hidden = !demo.animated;
     $('instruction').textContent = step.instructions;
     $('caution').textContent = step.caution;
     $('next').textContent = steps[index + 1] ? `Después: ${steps[index + 1].title}` : 'Último paso de la sesión';
