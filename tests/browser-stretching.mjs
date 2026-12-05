@@ -8,6 +8,9 @@ export async function verifyStretching(browser, url) {
     try {
       const page = await context.newPage();
       await page.goto(url);
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+      await context.setOffline(true);
+      await page.reload();
       await page.clock.install();
       const start = page.locator('#start');
       const summary = page.locator('#phase-summary');
@@ -19,6 +22,10 @@ export async function verifyStretching(browser, url) {
       const inFold = async locator => {
         const box = await locator.boundingBox();
         assert.ok(box && box.y >= 0 && box.y + box.height <= height, `Fuera del pliegue: ${locator}`);
+      };
+      const touchTarget = async locator => {
+        const box = await locator.boundingBox();
+        assert.ok(box && box.width > 44 && box.height > 44, `Objetivo táctil pequeño: ${locator}`);
       };
       const shot = async name => {
         if (process.env.STRETCH_SCREENSHOTS) {
@@ -42,6 +49,26 @@ export async function verifyStretching(browser, url) {
         assert.equal(await summary.textContent(), labels(ramp,ramp));
         await inFold(start);
       }
+      assert.equal(await page.locator('#offline-state').isVisible(), true);
+      assert.equal(await page.locator('#treadmill-guide').isVisible(), true);
+      const pace = page.getByRole('group',{name:'Ritmo'});
+      const durationGroup = page.getByRole('group',{name:'Duración'});
+      const paceBox = await pace.locator('.choice').first().boundingBox();
+      const durationBox = await durationGroup.locator('.choice').first().boundingBox();
+      assert.ok(durationBox.y - paceBox.y - paceBox.height >= 12);
+      assert.ok(paceBox.y - (await page.locator('#headline').boundingBox()).y >= 28);
+      for (const selector of ['#mode-exercises','#mode-treadmill','#start','#how-open','#treadmill-options .choice','.minutes .choice']) {
+        for (const item of await page.locator(selector).all()) await touchTarget(item);
+      }
+      const help = page.getByRole('dialog',{name:'Cómo funciona'});
+      assert.equal(await help.isVisible(), false);
+      await page.getByRole('button',{name:'Cómo funciona'}).tap();
+      const safety = help.getByRole('region',{name:'Antes de usar la cinta'});
+      assert.match(await safety.textContent(), /clip de seguridad/);
+      assert.match(await safety.textContent(), /pausa el reloj/);
+      const closeHelp = help.getByRole('button',{name:'Cerrar'});
+      await inFold(closeHelp);
+      await closeHelp.tap();
       await shot('inicio-cinta');
       await page.getByRole('button',{name:'Ejercicios',exact:true}).tap();
       const settings = page.locator('#settings-panel > summary');
@@ -64,6 +91,16 @@ export async function verifyStretching(browser, url) {
         if (item.treadmill) await page.getByRole('button',{name:'Cinta',exact:true}).tap();
         await start.tap();
         assert.equal(await page.locator('#phase').textContent(), 'Calentamiento');
+        if (item.treadmill) {
+          const pause = page.locator('#pause');
+          await inFold(pause);
+          await inFold(page.locator('#skip'));
+          await touchTarget(pause);
+          await pause.focus();
+          await page.keyboard.press('Tab');
+          assert.equal(await page.locator('#skip').evaluate(el => el === document.activeElement), true);
+          await shot('sesion-cinta');
+        }
         assert.equal(await stretch.isVisible(), false);
         await page.clock.fastForward(item.timeToCool + 200);
         assert.equal(await page.locator('#phase').textContent(), 'Vuelta a la calma');
@@ -120,7 +157,7 @@ export async function verifyStretching(browser, url) {
       await page.locator('#skip').tap();
       assert.equal(await restart.isVisible(), true);
       assert.equal(await stretch.isVisible(), false);
-      console.log(`EST-1/2/3 at ${width}px: phases, zone guides, treadmill warning, keyboard/focus and storage`);
+      console.log(`EST-1/2/3/5 at ${width}px: phases, zone guides, treadmill warning, keyboard/focus and storage`);
     } finally {
       await context.close();
     }

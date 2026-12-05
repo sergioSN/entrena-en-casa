@@ -14,3 +14,5 @@ Salir antes o saltar el tramo final deja la opción oculta. La guía carece de t
 | EST-4 | El caché v13 incluye la guía. Actualizar desde v12 conserva peso, historial, ajustes y plan. | Chromium con v12 real y red desactivada tras actualizar |
 
 La revisión visual comprueba que Empezar y las acciones del fin se ven antes de desplazarse y que el diálogo se lee y cierra a 320 × 640 y 390 × 844. Sin decisiones pendientes.
+
+**EST-5.** Inicio agrupa «Ritmo» y «Duración» con separación visible de al menos 12 px. Empezar, los selectores y el aviso de Cinta conservan su jerarquía. Las recomendaciones completas quedan en «Cómo funciona». Pausar se ve entero al iniciar Cinta. El humo mide los controles y la separación con Chromium a 320 × 640 y 390 × 844 sin conexión y las capturas comparan v12 con v13.

@@ -359,7 +359,7 @@ function setMode(treadmill) {
   for (const id of ['exercise-heading','exercise-intro','selection-summary','settings-panel','plan-panel']) {
     $(id).hidden = treadmill;
   }
-  for (const id of ['treadmill-heading','treadmill-options','treadmill-guide']) $(id).hidden = !treadmill;
+  for (const id of ['treadmill-heading','treadmill-options','treadmill-guide','how-treadmill']) $(id).hidden = !treadmill;
   selectMinutes(treadmill ? treadmillMinutes : minutes);
   updateSelection();
   syncWelcome();
@@ -401,7 +401,6 @@ function updateSelection() {
     $('start').firstChild.nodeValue = `Empezar en cinta · ${duration} min `;
     const mode = selected('treadmill-mode');
     showPhaseSummary(buildTreadmill(duration, mode));
-    $('treadmill-jog-hint').hidden = mode === 'walk';
     return;
   }
   minutes = duration;
@@ -516,7 +515,11 @@ function launchWorkout(activeSteps, duration, details) {
   workout = {...details, duration, musicStyle:$('music-style').value};
   const treadmill = details.activity === 'treadmill';
   session.dataset.activity = treadmill ? 'treadmill' : 'exercises';
+  const actions = $('session-actions');
+  (treadmill ? $('voice-session-status') : session.querySelector('.media-controls')).before(actions);
   (treadmill ? $('caution') : $('announcement')).before($('next'));
+  if (treadmill) actions.after($('repeat-voice'));
+  else $('time-caption').after($('repeat-voice'));
   $('finished-title').textContent = treadmill ? 'Sesión de cinta terminada' : 'Sesión terminada';
   $('finished-message').textContent = treadmill
     ? 'Baja el paso y detén la cinta con sus controles. Baja de la banda antes de estirar.'
