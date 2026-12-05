@@ -5,8 +5,8 @@ PWA estática en español para hacer sesiones de **5, 15 o 30 minutos sin pesas*
 - **Suave**: ejercicios de pie o con apoyo de pared o silla estable.
 - **Estándar**: añade movimientos de suelo y permite activar una **tabla de flexiones opcional**, compatible con el estilo de las tablas Crivit. Usa solo las posiciones y agarres previstos por tu manual. No es un producto oficial ni indica posiciones por colores.
 
-- **Durante la rutina**: demostraciones animadas a tu ritmo, con botón de pausa. Puedes activar la música instrumental antes de empezar o durante la sesión.
-- **Mi progreso**: historial y barras de los últimos 7 días en el mismo navegador. El peso es opcional, solo sirve para estimar kcal en la sesión y nunca se guarda.
+- **Durante la rutina**: demostraciones animadas a tu ritmo, con botón de pausa. Puedes activar la música antes de empezar o durante la sesión. En «Ajustar rutina» elige Dance, Trance, Dance 90/2000 o EDM para los ejercicios. En calentamiento, descansos y vuelta a la calma suena un fondo instrumental suave.
+- **Mi progreso**: historial y barras de los últimos 7 días en el mismo navegador. El peso es opcional y sirve para estimar kcal. Puedes recordarlo solo en este navegador y borrarlo con «Olvidar peso» en «Ajustar rutina». El historial guarda tiempo y kcal estimadas cuando se calculan.
 
 - **Rutina libre**: cuerpo completo, piernas y glúteos o brazos, pecho y abdomen. Las tres zonas admiten 5, 15 o 30 minutos.
 - **Plan Coge ritmo en casa**: seis sesiones guiadas, sin calendario. Usa «Preparar sesión del plan», adapta el nivel y empieza. Se registra la siguiente cuando llegas al final con al menos el 80 % del tiempo de ejercicio. El avance es local y no se sincroniza.
@@ -31,6 +31,6 @@ No hay registro, analítica, perfiles ni sincronización. El historial es local 
 
 [Diseño](DESIGN.md) · [Especificación y criterios](docs/specs/2026-12-05-entrena-en-casa-design.md) · [Reglas específicas](AGENTS.md). El proyecto fija una revisión del arnés común en `.harness-lock.json`. Si cambian los recursos públicos, aumenta la versión de caché en `sw.js`.
 
-[Criterios de animación y música](docs/specs/2026-12-05-workout-media-design.md) · [Criterios y cálculo del historial](docs/specs/2026-12-05-workout-history-design.md). Para actualizar, abre la app con conexión: se descargará la versión disponible sin interrumpir una rutina. En Inicio, usa «Actualizar app» cuando aparezca o recarga la página. Desde Inicio puedes probar «Ver animación de ejemplo» y elegir «Música de fondo».
+[Criterios de animación y música](docs/specs/2026-12-05-workout-media-design.md) · [Criterios y cálculo del historial](docs/specs/2026-12-05-workout-history-design.md). Para actualizar, abre la app con conexión: se descargará la versión disponible sin interrumpir una rutina. En Inicio, usa «Actualizar app» cuando aparezca o recarga la página. En «Ajustar rutina» puedes probar «Ver animación de ejemplo» y elegir «Música de fondo». En «Ayuda e instalación», usa «Compartir app» para compartir o copiar su enlace público.
 
 [Diseño y criterios del plan y selección por zonas](docs/specs/2026-12-05-training-plan-design.md).
