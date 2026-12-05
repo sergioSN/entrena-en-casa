@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 export async function observeAudioFiles(page) {
   await page.addInitScript(() => {
-    window.clipTest = {requests:[], voices:[], gains:[], stopped:0, active:0, maximum:0};
+    window.clipTest = {requests:[], voices:[], music:[], gains:[], stopped:0, active:0, maximum:0};
     Object.defineProperty(window,'speechSynthesis',{value:{
       getVoices:()=>[],
       speak(){throw new Error('The bundled guide must not use speechSynthesis');},
@@ -47,6 +47,11 @@ export async function observeAudioFiles(page) {
             stats.maximum = Math.max(stats.maximum,stats.active);
             stats.voices.push({duration:source.buffer.duration, audio:source.buffer.getChannelData(0).some(x=>Math.abs(x)>.04)});
             source.addEventListener('ended',release,{once:true});
+          } else if (source.buffer) {
+            window.clipTest.music.push({
+              duration:source.buffer.duration,
+              audible:source.buffer.getChannelData(0).some(sample => Math.abs(sample) > .04),
+            });
           }
           return result;
         };
@@ -89,6 +94,9 @@ export async function verifyVoice(browser,url) {
       assert.deepEqual(await page.evaluate(()=>speechSynthesis.getVoices()),[]);
       const box = await start.boundingBox();
       assert.ok(box && box.y+box.height<=height);
+      await settings.tap();
+      await page.locator('#music').uncheck();
+      await settings.tap();
       await start.tap();
       await voices(1);
       assert.deepEqual((await state()).requests,['warm']);

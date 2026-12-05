@@ -1,4 +1,5 @@
 // @linked docs/specs/2026-12-05-saved-settings-voice-design.md
+// @linked docs/specs/2026-12-05-default-music-design.md
 import { DURATIONS, FOCUSES } from './routines.mjs';
 
 export const SETTINGS_KEY = 'entrena-en-casa:settings:v1';
@@ -6,11 +7,13 @@ export const SETTINGS_KEY = 'entrena-en-casa:settings:v1';
 function normalize(value) {
   const focus = Object.hasOwn(FOCUSES,value?.focus) ? value.focus : 'full';
   const level = value?.level === 'standard' ? 'standard' : 'gentle';
+  const musicExplicit = value?.musicExplicit === true;
   return {
     minutes:DURATIONS.includes(value?.minutes) ? value.minutes : 5,
     focus, level,
     board:value?.board === true && level === 'standard' && focus !== 'legs',
-    music:value?.music === true,
+    music:!musicExplicit || value.music !== false,
+    ...(musicExplicit && {musicExplicit}),
     style:['dance','trance','retro','edm','hard'].includes(value?.style) ? value.style : 'dance',
     voice:value?.voice !== false,
   };
