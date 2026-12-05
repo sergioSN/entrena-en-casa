@@ -1,11 +1,14 @@
 // @linked docs/specs/2026-12-05-entrena-en-casa-design.md
-import { asClock, buildRoutine } from './routines.mjs';
+import { asClock, buildRoutine, FOCUSES } from './routines.mjs';
 import { SessionClock } from './timer.mjs';
 // @linked docs/specs/2026-12-05-workout-media-design.md
 import { createDemo } from './motion.mjs';
 import { createMusic } from './music.js';
 // @linked docs/specs/2026-12-05-workout-history-design.md
 import { clearHistory, estimateCalories, loadHistory, saveWorkout, weekSummary } from './history.mjs';
+
+// @linked docs/specs/2026-12-05-training-plan-design.md
+import { PLAN, getProgress, completePlanSession, restartPlan } from './plan.mjs';
 
 const $ = id => document.getElementById(id);
 const setup = $('setup'), session = $('session'), finished = $('finished');
@@ -38,6 +41,52 @@ $('update-app').addEventListener('click', () => {
 });
 let storage;
 try { storage = window.localStorage; } catch { /* Private or restricted storage. */ }
+
+let preparedPlan = null;
+const selected = name => document.querySelector(`input[name=${name}]:checked`).value;
+
+function renderPlan(message = '') {
+  const count = getProgress(storage);
+  const next = PLAN[count];
+  $('plan-progress').value = count;
+  $('plan-summary').textContent = message || (next
+    ? `${count} de ${PLAN.length} hechas · Sigue: ${FOCUSES[next.focus]} · ${next.minutes} min`
+    : `Plan completo · ${PLAN.length} de ${PLAN.length} sesiones hechas`);
+  $('plan-prepare').hidden = !next;
+  $('plan-restart').hidden = Boolean(next);
+  $('plan-note').hidden = !next;
+  $('plan-sessions').replaceChildren(...PLAN.map((entry, index) => {
+    const row = document.createElement('li');
+    if (index === count) row.setAttribute('aria-current', 'step');
+    row.textContent = `${FOCUSES[entry.focus]} · ${entry.minutes} min` +
+      (index < count ? ' · Hecha' : index === count ? ' · Siguiente' : '');
+    return row;
+  }));
+}
+
+$('free-training').addEventListener('click', event => {
+  event.preventDefault();
+  preparedPlan = null;
+  updateSelection();
+  $('pick-title').focus();
+  $('choose').scrollIntoView({block:'start',behavior:'instant'});
+});
+$('plan-prepare').addEventListener('click', () => {
+  const index = getProgress(storage);
+  const next = PLAN[index];
+  if (!next) return;
+  document.querySelector(`input[name=minutes][value="${next.minutes}"]`).checked = true;
+  document.querySelector(`input[name=focus][value="${next.focus}"]`).checked = true;
+  preparedPlan = {index, ...next};
+  updateSelection();
+  $('pick-title').focus();
+  $('choose').scrollIntoView({block:'start',behavior:'instant'});
+});
+$('plan-restart').addEventListener('click', () => {
+  const restarted = restartPlan(storage);
+  renderPlan(restarted ? 'Plan reiniciado. El historial sigue guardado.' : 'No se pudo reiniciar el plan en este navegador.');
+  if (restarted) $('plan-prepare').focus();
+});
 
 function updateMotion() {
   const enabled = motionOverride ?? !motionPreference.matches;
@@ -121,15 +170,25 @@ function renderHistory(message = '') {
   $('history-more').hidden = rows.length <= historyLimit;
 }
 
-function recordWorkout() {
+function recordWorkout(ended = false) {
   if (!workout) return;
-  const {level, weight} = workout;
+  const {level, weight, plan, targetWork} = workout;
   workout = null;
   $('weight').value = '';
   const secondsByKind = clock.elapsedByKind();
   const elapsed = Math.floor(Object.values(secondsByKind).reduce((sum, value) => sum + value, 0));
   const result = $('workout-result');
   result.hidden = elapsed < 1;
+  if (plan && ended) {
+    const enough = (secondsByKind.work ?? 0) >= targetWork * .8;
+    const counted = enough && completePlanSession(storage, plan.index, secondsByKind.work, targetWork);
+    $('plan-outcome').hidden = false;
+    $('plan-outcome').textContent = counted
+      ? `Sesión ${plan.index + 1} de ${PLAN.length} del plan completada.`
+      : enough ? 'No se ha añadido otra sesión al plan. Revisa tu avance en Inicio.'
+        : 'No se ha avanzado en el plan: faltó tiempo de ejercicio. Puedes volver a preparar esta sesión.';
+    renderPlan();
+  }
   if (elapsed < 1) return;
   const kcal = estimateCalories({secondsByKind, level, weight});
   const saved = saveWorkout(storage, {date:new Date(), seconds:elapsed, kcal});
@@ -141,13 +200,16 @@ function recordWorkout() {
 
 function updateSelection() {
   minutes = Number(document.querySelector('input[name=minutes]:checked').value);
-  const level = document.querySelector('input[name=level]:checked').value;
-  board.disabled = level === 'gentle';
+  const level = selected('level'), focus = selected('focus');
+  if (preparedPlan && (preparedPlan.minutes !== minutes || preparedPlan.focus !== focus)) preparedPlan = null;
+  $('plan-prepared').hidden = !preparedPlan;
+  $('plan-prepared').textContent = preparedPlan ? `Sesión ${preparedPlan.index + 1} del plan preparada. Puedes adaptar el nivel.` : '';
+  board.disabled = level === 'gentle' || focus === 'legs';
   if (board.disabled) board.checked = false;
-  $('board-help').textContent = board.disabled
+  $('board-help').textContent = focus === 'legs' ? 'Esta rutina no incluye flexiones' : board.disabled
     ? 'Opcional · elige Estándar para usarla'
     : 'Úsala solo si tienes una tabla estable y sus agarres';
-  steps = buildRoutine(minutes, {level, board: board.checked});
+  steps = buildRoutine(minutes, {level, board: board.checked, focus});
   const names = [...new Set(steps.filter(s => s.kind === 'work').map(s => s.title))];
   $('preview').replaceChildren(...names.map(name => {
     const item = document.createElement('li');
@@ -169,7 +231,7 @@ function render(value) {
     stopTicker();
     demo.setPlaying(false);
     quietMusic(true);
-    recordWorkout();
+    recordWorkout(true);
     show(finished, $('finished-title'));
     return;
   }
@@ -211,11 +273,15 @@ function pauseClock(fromHidden = false) {
   quietMusic();
 }
 
-document.querySelectorAll('input[name=minutes], input[name=level], #board').forEach(el => el.addEventListener('change', updateSelection));
+document.querySelectorAll('input[name=minutes], input[name=level], input[name=focus], #board').forEach(el => el.addEventListener('change', updateSelection));
 $('start').addEventListener('click', () => {
   const weight = $('weight');
   if (weight.value !== '' && !weight.reportValidity()) return;
-  workout = {level:document.querySelector('input[name=level]:checked').value, weight:weight.value};
+  workout = {level:selected('level'), weight:weight.value, plan:preparedPlan,
+    targetWork:steps.filter(step => step.kind === 'work').reduce((n, step) => n + step.seconds, 0)};
+  preparedPlan = null;
+  $('plan-prepared').hidden = true;
+  $('plan-outcome').hidden = true;
   $('session-music').checked = $('music').checked;
   $('workout-result').hidden = true;
   clock = new SessionClock(steps);
@@ -286,8 +352,9 @@ historyDialog.addEventListener('close', () => {
   renderHistory(cleared ? 'Historial borrado.' : 'No se pudo borrar el historial.');
   if (cleared) $('history-panel').querySelector('summary').focus();
 });
-window.addEventListener('storage', renderHistory.bind(null, ''));
+window.addEventListener('storage', () => { renderHistory(); renderPlan(); });
 renderHistory();
+renderPlan();
 $('restart').addEventListener('click', () => show(setup, $('headline')));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && !session.hidden && clock?.status === 'running') pauseClock(true);

@@ -1,4 +1,6 @@
 // @linked docs/specs/2026-12-05-entrena-en-casa-design.md
+// @linked docs/specs/2026-12-05-training-plan-design.md
+export const FOCUSES = Object.freeze({full:'Cuerpo completo',legs:'Piernas y glúteos',upper:'Brazos, pecho y abdomen'});
 export const DURATIONS = Object.freeze([5, 15, 30]);
 
 const entry = (title, area, instructions, caution) => ({title, area, instructions, caution});
@@ -16,6 +18,10 @@ const moves = {
   heel: entry('Elevación de talones', 'Piernas', 'De pie, sube sobre las puntas de los pies y baja despacio. Puedes tocar una pared para equilibrarte.', 'Eleva solo lo que puedas controlar sin balancearte.'),
   bridge: entry('Puente de glúteos', 'Cadera', 'Túmbate boca arriba con rodillas dobladas y pies apoyados. Eleva la cadera con suavidad y vuelve a bajar.', 'No arquees la espalda. Alternativa de pie: lleva la pierna unos centímetros hacia atrás.'),
   hip: entry('Extensión de cadera de pie', 'Cadera', 'Apoya las manos en la pared. Lleva un pie un poco hacia atrás sin inclinarte; alterna las piernas.', 'Acorta el recorrido para mantener el equilibrio.'),
+  hinge: entry('Bisagra de cadera', 'Piernas y cadera', 'De pie, flexiona un poco las rodillas. Lleva la cadera hacia atrás e inclina el tronco ligeramente. Vuelve a ponerte de pie sin impulso.', 'Mantén la espalda neutra y limita la inclinación a un recorrido cómodo. Puedes cambiarlo por sentarte y levantarte.'),
+  reach: entry('Elevar y bajar los brazos', 'Hombros', 'De pie, sube los brazos hacia delante hasta una altura cómoda y bájalos despacio. Mantén los hombros relajados.', 'No necesitas llegar por encima de los hombros. Hazlo sentado si lo prefieres.'),
+  brace: entry('Rodilla y mano contrarias', 'Abdomen y equilibrio', 'Lleva una rodilla un poco hacia arriba y acerca la mano contraria sin encorvarte. Baja el pie y repite al otro lado.', 'Si pierdes el equilibrio, usa el otro brazo como apoyo en una pared o cambia a marcha suave.'),
+  clasp: entry('Abrir los brazos', 'Hombros y parte alta de la espalda', 'Con los codos doblados a los lados, gira los antebrazos hacia fuera. Regresa despacio manteniendo los codos cerca del cuerpo.', 'Relaja el cuello y abre solo hasta donde controles. Puedes hacerlo sentado.'),
   bird: entry('Brazo y pierna alternos', 'Equilibrio', 'A cuatro apoyos, estira suavemente un brazo y la pierna contraria. Vuelve al centro y cambia de lado.', 'Haz primero solo el brazo o la pierna. Puedes sustituirlo por marcha en el sitio.'),
 };
 
@@ -25,13 +31,19 @@ const settings = {
   30: {warm: 180, cool: 180, work: 40, rest: 20, rounds: 4, count: 6},
 };
 
-export function buildRoutine(minutes, {level = 'gentle', board = false} = {}) {
+export function buildRoutine(minutes, {level = 'gentle', board = false, focus = 'full'} = {}) {
   const format = settings[minutes];
   if (!DURATIONS.includes(minutes) || !format) throw new RangeError('Duración no disponible');
   if (level !== 'gentle' && level !== 'standard') throw new RangeError('Nivel no disponible');
+  if (!Object.hasOwn(FOCUSES, focus)) throw new RangeError('Zona no disponible');
   const gentle = level === 'gentle';
   const push = board && !gentle ? 'board' : gentle ? 'wall' : 'incline';
-  const exercises = [gentle ? 'chair' : 'squat', push, 'march', gentle ? 'side' : 'bridge', gentle ? 'hip' : 'bird', 'heel'].slice(0, format.count);
+  const selection = {
+    full: [gentle ? 'chair' : 'squat', push, 'march', gentle ? 'side' : 'bridge', gentle ? 'hip' : 'bird', 'heel'],
+    legs: gentle ? ['chair','hip','heel','side','hinge','march'] : ['squat','bridge','heel','side','hinge','hip'],
+    upper: [push, gentle ? 'reach' : 'bird', 'brace', 'clasp', gentle ? 'march' : 'reach', gentle ? 'side' : 'march'],
+  };
+  const exercises = selection[focus].slice(0, format.count);
   const step = (key, kind, seconds, round = 0) => ({...moves[key], key, kind, seconds, round});
   const result = [step('warm', 'warm', format.warm)];
   for (let round = 1; round <= format.rounds; round += 1) {
