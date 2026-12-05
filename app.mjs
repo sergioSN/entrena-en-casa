@@ -26,6 +26,7 @@ previewDemo.select('chair');
 let updateReady = false;
 
 function syncWelcome() {
+  $('share-app').hidden = setup.hidden;
   $('update-notice').hidden = !updateReady || !session.hidden;
   previewDemo.setPlaying(!document.hidden && !setup.hidden && $('settings-panel').open && !$('preview-demo').hidden);
 }

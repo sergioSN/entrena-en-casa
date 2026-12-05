@@ -17,6 +17,9 @@
   <header class="topbar wrap">
     <a class="wordmark" href="./" aria-label="Entrena en casa, inicio"><img src="./icons/app.svg" alt="" width="34" height="34"><span>Entrena<span class="brand-light"> en casa</span></span></a>
     <div class="top-actions">
+      <button type="button" class="quiet" id="share-app" aria-label="Compartir app" title="Compartir app">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>
+      </button>
       <span class="offline" id="offline-state" hidden>Sin conexión</span>
       <button type="button" class="quiet" id="install" hidden>Instalar</button>
     </div>
@@ -29,6 +32,13 @@
       <button type="button" class="quiet" id="update-app">Actualizar app</button>
     </aside>
     <div id="setup">
+      <div id="share-fallback" hidden>
+        <label class="share-link" for="share-url">Enlace de la app
+          <input type="url" id="share-url" readonly>
+        </label>
+      </div>
+      <p class="caption" id="share-status" role="status"></p>
+
       <section class="start-section" id="choose" aria-labelledby="headline">
         <h1 id="headline" tabindex="-1">¿Cuánto tiempo<br class="headline-break"> tienes?</h1>
         <p class="intro">Entrena en casa, sin pesas y a tu ritmo.</p>
@@ -145,13 +155,6 @@
         <h3>Guardar en el móvil y usar sin conexión</h3>
         <p>En Android, usa «Instalar» si aparece, o abre el menú del navegador y busca la opción de instalar o añadir a inicio. En Safari para iPhone, abre Compartir y elige «Añadir a pantalla de inicio» si aparece.</p>
         <p id="cache-state">Abre esta página con conexión la primera vez para preparar el acceso sin red.</p>
-        <button type="button" class="quiet" id="share-app">Compartir app</button>
-        <div id="share-fallback" hidden>
-          <label class="share-link" for="share-url">Enlace de la app
-            <input type="url" id="share-url" readonly>
-          </label>
-        </div>
-        <p class="caption" id="share-status" role="status"></p>
         </div>
       </details>
       </section>
@@ -211,6 +214,6 @@
       <form method="dialog" class="session-buttons"><button value="continue" class="quiet" autofocus>Seguir</button><button value="exit" class="primary">Terminar sesión</button></form>
     </dialog>
   </main>
-  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 6</small></footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 7</small></footer>
 </body>
 </html>
