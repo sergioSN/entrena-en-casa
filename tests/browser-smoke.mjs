@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { verifyVoice, verifyNativeVoice } from './browser-voice.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = new URL('../', import.meta.url);
 const prefix = '/entrena-en-casa/';
 const files = [
-  'index.html', 'app.mjs', 'styles.css', 'routines.mjs', 'timer.mjs', 'motion.mjs', 'music.js', 'history.mjs', 'plan.mjs', 'sw.js', 'manifest.webmanifest',
+  'index.html', 'app.mjs', 'styles.css', 'routines.mjs', 'timer.mjs', 'motion.mjs', 'music.js', 'voice.mjs', 'history.mjs', 'plan.mjs', 'sw.js', 'manifest.webmanifest',
   'icons/app.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 const types = {html:'text/html; charset=utf-8', mjs:'text/javascript; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8', webmanifest:'application/manifest+json', svg:'image/svg+xml', png:'image/png'};
@@ -127,6 +128,8 @@ try {
   assert.equal(await page.locator('#music').isVisible(), false);
   await page.locator('#settings-panel > summary').click();
   assert.equal(await page.locator('#music').isVisible(), true);
+  assert.equal(await page.getByRole('checkbox', {name:'Guía por voz'}).count(), 1);
+  assert.equal(await page.getByRole('checkbox', {name:'Guía por voz'}).isChecked(), false);
   await page.locator('#music').check();
   assert.match(await page.locator('#selection-summary').textContent(), /Con música/);
   await page.locator('#music').uncheck();
@@ -437,9 +440,11 @@ try {
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:process.env.UX_SCREENSHOT});
   }
+  await verifyVoice(browser, url);
+  await verifyNativeVoice(browser, url);
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  console.log('PASS immediate start at 320/390 px, progressive disclosure, validation, mobile + desktop, board, reduced motion, native phase audio, offline weight, local history, training plan, share fallbacks, grip guide and technique poses');
+  console.log('PASS immediate start at 320/390 px, progressive disclosure, validation, mobile + desktop, board, reduced motion, native phase audio, offline weight, local history, training plan, share fallbacks, grip guide, technique poses and local voice');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

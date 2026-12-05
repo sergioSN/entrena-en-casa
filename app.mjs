@@ -4,6 +4,8 @@ import { SessionClock } from './timer.mjs';
 // @linked docs/specs/2026-12-05-workout-media-design.md
 import { createDemo } from './motion.mjs';
 import { createMusic } from './music.js';
+// @linked docs/specs/2026-12-05-voice-guidance-design.md
+import { createVoice, describeStep } from './voice.mjs';
 // @linked docs/specs/2026-12-05-workout-history-design.md
 import { clearHistory, estimateCalories, loadHistory, saveWorkout, weekSummary } from './history.mjs';
 
@@ -21,6 +23,58 @@ let motionOverride, audioRequest = 0, requestedTrack, workout, historyLimit = 12
 // @linked docs/specs/2026-12-05-technique-demos-design.md
 const demo = createDemo($('exercise-demo').querySelector('svg'));
 const music = createMusic();
+const voice = createVoice({duck:music.setDucked});
+const voiceEnabled = $('voice-enabled'), repeatVoice = $('repeat-voice');
+voiceEnabled.checked = false;
+let voiceIndex = -1;
+let voiceAvailable = voice.available();
+
+function voiceUnavailable() {
+  return voice.supported
+    ? 'El navegador no ofrece una voz local en español. Puedes seguir las indicaciones en pantalla.'
+    : 'Este navegador no admite la guía por voz. Puedes seguir las indicaciones en pantalla.';
+}
+
+function syncVoiceControls() {
+  repeatVoice.hidden = !voiceEnabled.checked || !voiceAvailable;
+  repeatVoice.disabled = clock?.status !== 'running' || document.hidden;
+}
+
+function say(text, status) {
+  if (!voiceEnabled.checked || document.hidden) return;
+  status.textContent = '';
+  if (!voice.speak(text, () => {
+    status.textContent = 'No se pudo reproducir la guía por voz. Sigue las indicaciones en pantalla.';
+  })) status.textContent = voiceUnavailable();
+  voiceAvailable = voice.available();
+  syncVoiceControls();
+}
+
+voiceEnabled.addEventListener('change', () => {
+  if (voiceEnabled.checked) say('Guía por voz. Te acompañaré durante la rutina.', $('voice-setup-status'));
+  else {
+    voice.cancel();
+    $('voice-setup-status').textContent = '';
+    syncVoiceControls();
+  }
+});
+
+globalThis.speechSynthesis?.addEventListener?.('voiceschanged', () => {
+  const available = voice.available();
+  if (available === voiceAvailable) return;
+  voiceAvailable = available;
+  syncVoiceControls();
+  if (!voiceEnabled.checked) return;
+  if (!setup.hidden) $('voice-setup-status').textContent = available
+    ? 'Voz local disponible. Se usará al empezar.' : voiceUnavailable();
+  if (!session.hidden) $('voice-session-status').textContent = available
+    ? 'Voz local disponible. Puedes repetir la indicación con el reloj en marcha.' : voiceUnavailable();
+});
+
+repeatVoice.addEventListener('click', () => {
+  if (repeatVoice.disabled || repeatVoice.hidden || session.hidden) return;
+  say(describeStep(steps[clock.index], steps[clock.index + 1]), $('voice-session-status'));
+});
 // @linked docs/specs/2026-12-05-workout-update-design.md
 const previewDemo = createDemo($('preview-demo').querySelector('svg'));
 previewDemo.select('chair');
@@ -301,13 +355,16 @@ function show(view, heading) {
   scrollTo({top: 0, behavior: 'instant'});
 }
 
-function render(value) {
+function render(value, announceFinish = true) {
   if (value.status === 'finished') {
+    if (!workout) return;
     stopTicker();
     demo.setPlaying(false);
+    voice.cancel();
     quietMusic(true);
     recordWorkout(true);
     show(finished, $('finished-title'));
+    if (announceFinish) say('Sesión terminada. Respira con calma.', $('voice-finished-status'));
     return;
   }
   const {step, index} = value;
@@ -319,6 +376,7 @@ function render(value) {
     ? interrupted ? 'En pausa al salir de la pantalla' : 'En pausa'
     : 'Tiempo de este paso';
   if (index !== lastIndex) {
+    voice.cancel();
     lastIndex = index;
     $('session-label').textContent = `${minutes} MIN · PASO ${index + 1} DE ${steps.length}`;
     $('phase').textContent = phaseNames[step.kind];
@@ -331,6 +389,11 @@ function render(value) {
     $('next').textContent = steps[index + 1] ? `Después: ${steps[index + 1].title}` : 'Último paso de la sesión';
     $('announcement').textContent = `${phaseNames[step.kind]}: ${step.title}`;
   }
+  if (value.status === 'running' && index !== voiceIndex) {
+    voiceIndex = index;
+    say(describeStep(step, steps[index + 1]), $('voice-session-status'));
+  }
+  syncVoiceControls();
   updateMotion();
   void startMusic();
 }
@@ -345,7 +408,8 @@ function startTicker() {
 }
 function pauseClock(fromHidden = false) {
   interrupted = fromHidden;
-  render(clock.pause());
+  voice.cancel();
+  render(clock.pause(), false);
   stopTicker();
   quietMusic();
 }
@@ -364,8 +428,12 @@ $('start').addEventListener('click', () => {
   $('plan-outcome').hidden = true;
   $('session-music').checked = $('music').checked;
   $('workout-result').hidden = true;
+  voice.cancel();
+  $('voice-setup-status').textContent = '';
+  $('voice-session-status').textContent = '';
+  $('voice-finished-status').textContent = '';
   clock = new SessionClock(steps);
-  lastIndex = -1;
+  lastIndex = voiceIndex = -1;
   interrupted = false;
   $('progress').max = minutes * 60;
   render(clock.start());
@@ -380,8 +448,13 @@ $('pause').addEventListener('click', () => {
     startTicker();
   }
 });
-$('skip').addEventListener('click', () => render(clock.skip()));
+$('skip').addEventListener('click', () => {
+  if (!workout) return;
+  voice.cancel();
+  render(clock.skip(), false);
+});
 $('exit').addEventListener('click', () => {
+  voice.cancel();
   resumeAfterDialog = clock.status === 'running';
   if (resumeAfterDialog) pauseClock();
   if (clock.status === 'finished') return;
@@ -432,9 +505,17 @@ historyDialog.addEventListener('close', () => {
 window.addEventListener('storage', () => { renderHistory(); renderPlan(); });
 renderHistory();
 renderPlan();
-$('restart').addEventListener('click', () => show(setup, $('headline')));
+$('restart').addEventListener('click', () => {
+  voice.cancel();
+  show(setup, $('headline'));
+});
+window.addEventListener('pagehide', voice.cancel);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && !session.hidden && clock?.status === 'running') pauseClock(true);
+  if (document.hidden) {
+    voice.cancel();
+    if (!session.hidden && clock?.status === 'running') pauseClock(true);
+  }
+  syncVoiceControls();
   syncWelcome();
 });
 

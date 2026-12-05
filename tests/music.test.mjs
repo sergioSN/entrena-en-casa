@@ -18,6 +18,10 @@ function fixture() {
       const samples = this.samples;
       return { duration: frames / rate, getChannelData: () => samples };
     }
+    createGain() {
+      this.level = {gain:{value:1}, connect() {}};
+      return this.level;
+    }
     createBufferSource() {
       const source = {
         stopped: false, connected: false, offset: null,
@@ -131,4 +135,23 @@ test('HARD-1: Hard Dance is a bounded eight-bar phrase at 150 BPM', async () => 
   const pcm = buffer.getChannelData(0);
   assert.ok(pcm.every(value => Number.isFinite(value) && Math.abs(value) <= .281));
   assert.notDeepEqual(pcm.slice(0,12800),pcm.slice(12800,25600));
+});
+
+test('voice attenuation affects the existing music output without starting or adding sources', async () => {
+  const f = fixture();
+  f.music.setDucked(true);
+  assert.equal(f.context, undefined);
+  await f.music.play('hard');
+  assert.equal(f.context.level.gain.value, .28);
+  const level = f.context.level;
+  await f.music.play('calm');
+  assert.equal(f.context.level, level);
+  assert.equal(f.sources.filter(source => source.connected).length, 1);
+  f.music.setDucked(false);
+  assert.equal(level.gain.value, 1);
+  assert.equal(f.sources.length, 2);
+  f.music.pause();
+  f.music.setDucked(true);
+  f.music.setDucked(false);
+  assert.equal(f.sources.filter(source => source.connected).length, 0);
 });

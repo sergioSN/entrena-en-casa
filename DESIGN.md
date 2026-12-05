@@ -31,3 +31,7 @@ Las demos usan una figura vectorial articulada con ropa y apoyos reconocibles. C
 ## Articulaciones y Hard Dance
 
 Las demos calculan las articulaciones entre fotogramas para conservar las proporciones y los apoyos. Los movimientos que flexionan la rodilla se muestran de perfil cuando ese plano se lee mejor. Hard Dance añade una opción de 150 BPM para los intervalos de ejercicio. [Diseño y criterios](docs/specs/2026-12-05-rigged-demos-design.md)
+
+## Guía por voz
+
+«Ajustar rutina» ofrece la guía opcional y prueba la voz del dispositivo al activarla. Cada fase tiene una indicación breve en español. El usuario puede reescuchar el paso con el reloj en marcha. La locución usa una voz local y atenúa la música mientras se reproduce. [Diseño y criterios](docs/specs/2026-12-05-voice-guidance-design.md)

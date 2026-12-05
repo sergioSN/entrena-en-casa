@@ -139,6 +139,10 @@
             </select>
           </label>
         </div>
+        <div class="board-row">
+          <label class="board-toggle"><input type="checkbox" id="voice-enabled" autocomplete="off" aria-labelledby="voice-label" aria-describedby="voice-help"><span><b id="voice-label">Guía por voz</b><small id="voice-help">Al activarla se prueba una voz local en español.</small></span></label>
+          <p class="caption voice-status" id="voice-setup-status" role="status"></p>
+        </div>
           <details class="plan-details">
             <summary>Ejercicios de esta rutina</summary>
             <ul id="preview"></ul>
@@ -202,12 +206,14 @@
         <div class="clock-display">
           <div class="timer" role="timer" aria-label="Tiempo de este paso" id="timer">0:45</div>
           <p class="time-caption" id="time-caption">Tiempo de este paso</p>
+          <button type="button" class="quiet" id="repeat-voice" hidden>Repetir indicación</button>
         </div>
         <figure id="exercise-demo" class="exercise-demo" hidden>
           <svg viewBox="0 0 248 166" aria-hidden="true"></svg>
           <figcaption></figcaption>
         </figure>
       </div>
+      <p class="caption voice-status" id="voice-session-status" role="status"></p>
       <p class="instruction" id="instruction"></p>
       <p class="notice" id="caution"></p>
       <div class="session-buttons"><button type="button" class="primary" id="pause">Pausar</button><button type="button" class="quiet" id="skip">Saltar paso</button></div>
@@ -224,6 +230,7 @@
       <span class="step-number" aria-hidden="true">✓</span>
       <h1 id="finished-title" tabindex="-1">Sesión terminada</h1>
       <p id="finished-message">Has llegado al final. Respira con calma y tómate un momento antes de seguir con tu día.</p>
+      <p class="caption voice-status" id="voice-finished-status" role="status"></p>
       <p class="notice" id="workout-result" hidden></p>
       <p class="notice" id="plan-outcome" hidden></p>
       <button type="button" class="primary" id="restart">Volver a las rutinas</button>
@@ -263,6 +270,6 @@
       <path class="demo-guide"/>
     </svg>
   </template>
-  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 9</small></footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 10</small></footer>
 </body>
 </html>
