@@ -27,8 +27,9 @@ let updateReady = false;
 
 function syncWelcome() {
   $('update-notice').hidden = !updateReady || !session.hidden;
-  previewDemo.setPlaying(!document.hidden && !setup.hidden && !$('preview-demo').hidden);
+  previewDemo.setPlaying(!document.hidden && !setup.hidden && $('settings-panel').open && !$('preview-demo').hidden);
 }
+$('settings-panel').addEventListener('toggle', syncWelcome);
 $('preview-motion-toggle').addEventListener('click', () => {
   const opening = $('preview-demo').hidden;
   $('preview-demo').hidden = !opening;
@@ -68,7 +69,7 @@ $('free-training').addEventListener('click', event => {
   event.preventDefault();
   preparedPlan = null;
   updateSelection();
-  $('pick-title').focus();
+  $('headline').focus({preventScroll:true});
   $('choose').scrollIntoView({block:'start',behavior:'instant'});
 });
 $('plan-prepare').addEventListener('click', () => {
@@ -79,7 +80,7 @@ $('plan-prepare').addEventListener('click', () => {
   document.querySelector(`input[name=focus][value="${next.focus}"]`).checked = true;
   preparedPlan = {index, ...next};
   updateSelection();
-  $('pick-title').focus();
+  $('headline').focus({preventScroll:true});
   $('choose').scrollIntoView({block:'start',behavior:'instant'});
 });
 $('plan-restart').addEventListener('click', () => {
@@ -216,11 +217,13 @@ function updateSelection() {
     item.textContent = name;
     return item;
   }));
+  $('selection-summary').textContent = [FOCUSES[focus], level === 'gentle' ? 'Suave' : 'Estándar', board.checked && 'Con tabla', $('music').checked && 'Con música'].filter(Boolean).join(' · ');
   $('start').firstChild.nodeValue = `Empezar ${minutes} min `;
 }
 
 function show(view, heading) {
   for (const pane of [setup, session, finished]) pane.hidden = pane !== view;
+  if (view === setup) updateSelection();
   syncWelcome();
   heading.focus();
   scrollTo({top: 0, behavior: 'instant'});
@@ -273,10 +276,14 @@ function pauseClock(fromHidden = false) {
   quietMusic();
 }
 
-document.querySelectorAll('input[name=minutes], input[name=level], input[name=focus], #board').forEach(el => el.addEventListener('change', updateSelection));
+document.querySelectorAll('input[name=minutes], input[name=level], input[name=focus], #board, #music').forEach(el => el.addEventListener('change', updateSelection));
 $('start').addEventListener('click', () => {
   const weight = $('weight');
-  if (weight.value !== '' && !weight.reportValidity()) return;
+  if (weight.value !== '' && !weight.validity.valid) {
+    $('settings-panel').open = true;
+    weight.reportValidity();
+    return;
+  }
   workout = {level:selected('level'), weight:weight.value, plan:preparedPlan,
     targetWork:steps.filter(step => step.kind === 'work').reduce((n, step) => n + step.seconds, 0)};
   preparedPlan = null;

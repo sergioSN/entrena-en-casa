@@ -1,9 +1,9 @@
 # Diseño de Entrena en casa
 
-- **Flujo corto:** elegir tiempo, adaptar el nivel y empezar. La ruta de salida no borra el progreso hasta confirmar. Cada paso enseña qué hacer, una adaptación y lo que viene después.
-- **Color:** verde profundo para el encabezado y la acción principal; fondo claro y contornos. El texto y el estado de selección tienen etiqueta y borde, no solo color.
-- **Móvil:** una columna que crece hasta 620 px. Controles de 46 px o más, texto de sistema, foco visible, teclado y etiquetas nativas. El reloj no se anuncia cada segundo; se anuncia el cambio de paso.
-- **Ritmo:** no hay objetivos de repeticiones ni obligación de acabar. Pausar o saltar está siempre disponible. Al ocultar la web el reloj se pausa para que no se pierdan pasos. No se reproduce sonido ni se usa vibración.
+- **Flujo corto:** elegir tiempo y empezar. La zona, el nivel, la tabla, la música, el peso y la vista previa quedan en «Ajustar rutina». La ruta de salida no borra el progreso hasta confirmar. Cada paso enseña qué hacer, una adaptación y lo que viene después.
+- **Color:** azul cobalto para la acción principal y los estados activos; texto azul tinta, fondo claro y contornos. Iconos de trazo uniforme con etiquetas. El texto y el estado de selección tienen etiqueta y borde, no solo color.
+- **Móvil:** una columna que crece hasta 560 px; empezar sin desplazarse a 320 y 390 px de ancho. Controles de 46 px o más, texto de sistema, foco visible, teclado y etiquetas nativas. El reloj no se anuncia cada segundo; se anuncia el cambio de paso.
+- **Ritmo:** no hay objetivos de repeticiones ni obligación de acabar. Pausar o saltar está siempre disponible. Al ocultar la web el reloj se pausa para que no se pierdan pasos. No se reproduce sonido salvo que se active la música; no se usa vibración.
 - **Sin aparatos obligatorios:** Suave evita el suelo y ofrece apoyos estables. Estándar permite la variante de tabla si sus agarres están bien sujetos y su manual lo permite. Sin tabla, la alternativa de empuje es pared o encimera fija.
 
 ## Demostraciones, música y progreso
@@ -15,3 +15,7 @@
 ## Plan y zonas
 
 [Diseño y criterios de aceptación](docs/specs/2026-12-05-training-plan-design.md). La rutina libre no cambia el avance del plan. El plan prepara cada sesión con confirmación visible, no impone fechas y deja adaptar el nivel antes de empezar.
+
+## Inicio directo
+
+[Aceptación UX-1 a UX-4](docs/specs/2026-12-05-home-ux-design.md). Plan, progreso y ayuda se abren cuando hacen falta.
