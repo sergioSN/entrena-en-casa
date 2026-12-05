@@ -51,3 +51,7 @@ Inicio muestra la duración de los tramos suaves integrados. Tras completar la v
 ## Silueta en Cinta
 
 La sesión reutiliza la figura articulada para ilustrar marcha suave, marcha viva y trote. El reloj y las acciones conservan su sitio durante los cambios de paso y la figura respeta el movimiento reducido. [Diseño y comprobaciones](docs/specs/2026-12-05-treadmill-silhouette-design.md)
+
+## Circuitos de calistenia
+
+Ajustar rutina ofrece dos circuitos por zona. Estándar incorpora trabajo de fuerza, aperturas y burpee por pasos. Cuerpo completo reserva los últimos bloques activos al abdomen según la duración. Suave funciona de pie y sin saltos. El plan conserva sus objetivos y su progreso. [Diseño y pruebas](docs/specs/2026-12-05-calisthenics-design.md)

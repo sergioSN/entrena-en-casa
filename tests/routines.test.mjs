@@ -41,3 +41,30 @@ test('AC-3: manifiesto y tamaño de los iconos', async () => {
     assert.equal(`${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`, item.sizes);
   }
 });
+
+test('CAL-1/2: both circuits vary across zones, preserve time and finish full standard with distinct core', () => {
+  const core = {5:['plank'],15:['deadbug','plank'],30:['deadbug','plank','sideplank']};
+  for (const minutes of DURATIONS) for (const focus of ['full','legs','upper']) {
+    for (const level of ['gentle','standard']) {
+      const options = {level,focus,board:true};
+      const a = buildRoutine(minutes,options);
+      const b = buildRoutine(minutes,{...options,variant:'b'});
+      const keys = steps => steps.filter(step=>step.kind==='work').map(step=>step.key);
+      assert.notDeepEqual(new Set(keys(a)),new Set(keys(b)));
+      for (const steps of [a,b]) {
+        assert.equal(steps.reduce((sum,step)=>sum+step.seconds,0),minutes*60);
+        assert.equal(steps[0].kind,'warm');
+        assert.equal(steps.at(-1).kind,'cool');
+        assert.deepEqual(steps.filter(step=>step.kind==='rest').map(step=>step.seconds),a.filter(step=>step.kind==='rest').map(step=>step.seconds));
+        if (level === 'gentle') {
+          assert.ok(keys(steps).every(key=>['chair','squat','lunge','wall','brace','stepjack','hinge','heel','side','march','hip','reach','clasp'].includes(key)));
+        }
+        if (level === 'standard' && focus === 'full') {
+          assert.deepEqual(keys(steps).slice(-core[minutes].length),core[minutes]);
+          if (minutes>5) assert.ok(['squat','lunge','burpee'].every(key=>keys(steps).includes(key)));
+        }
+        if (focus==='legs') assert.ok(!keys(steps).includes('board'));
+      }
+    }
+  }
+});

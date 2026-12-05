@@ -19,14 +19,16 @@ SHERPA_MODEL = "6826f9ac3fb4aac5c89c597f76ff32e84e7a0dea9469a6f18d1d387b696163eb
 SHERPA_CONFIG = "0e0dda87c732f6f38771ff274a6380d9252f327dca77aa2963d5fbdf9ec54842"
 
 LINES = """
-import { buildRoutine, FOCUSES } from './routines.mjs';
+import { buildRoutine, DURATIONS, FOCUSES } from './routines.mjs';
 import { buildTreadmill } from './treadmill.mjs';
 import { clipForStep, describeStep, extraClips } from './voice.mjs';
 const lines = {...extraClips};
 for (const focus of Object.keys(FOCUSES)) {
   for (const level of ['gentle','standard']) for (const board of [false,true]) {
-    for (const step of buildRoutine(30, {focus,level,board})) {
-      lines[clipForStep(step)] = describeStep(step);
+    for (const variant of ['a','b']) for (const minutes of DURATIONS) {
+      for (const step of buildRoutine(minutes, {focus,level,board,variant})) {
+        lines[clipForStep(step)] = describeStep(step);
+      }
     }
   }
 }

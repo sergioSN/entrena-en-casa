@@ -156,7 +156,9 @@ function selectRoutine({minutes: duration, focus}) {
 }
 
 // @linked docs/specs/2026-12-05-default-music-design.md
+// @linked docs/specs/2026-12-05-calisthenics-design.md
 const initialSettings = loadSettings(storage);
+let variant = initialSettings.variant ?? 'a';
 let musicExplicit = initialSettings.musicExplicit === true;
 selectRoutine(initialSettings);
 document.querySelector(`input[name=level][value="${initialSettings.level}"]`).checked = true;
@@ -169,7 +171,7 @@ $('save-settings').addEventListener('click', () => {
   const habit = habitualBeforePlan ?? {minutes, focus:selected('focus'), board:board.checked};
   const saved = saveSettings(storage, {
     minutes:habit.minutes, focus:habit.focus, level:selected('level'), music:$('music').checked,
-    style:$('music-style').value, voice:voiceEnabled.checked, musicExplicit,
+    style:$('music-style').value, voice:voiceEnabled.checked, musicExplicit, variant,
     board:board.disabled && habitualBeforePlan ? habit.board : board.checked,
   });
   $('settings-status').textContent = saved
@@ -407,6 +409,14 @@ $('stretch-open').addEventListener('click', () => {
   $('stretch-dialog').showModal();
 });
 
+$('change-routine').addEventListener('click', () => {
+  if (preparedPlan) return;
+  variant = variant === 'a' ? 'b' : 'a';
+  const saved = saveSettings(storage, {...loadSettings(storage), variant});
+  $('settings-status').textContent = saved ? '' : 'No se pudo guardar el circuito en este navegador.';
+  updateSelection();
+});
+
 function updateSelection() {
   const duration = Number(selected('minutes'));
   if (treadmillMode) {
@@ -430,9 +440,12 @@ function updateSelection() {
   $('board-help').textContent = focus === 'legs' ? 'Esta rutina no incluye flexiones' : board.disabled
     ? 'Opcional · elige Estándar para usarla'
     : 'Úsala solo si tienes una tabla estable y sus agarres';
-  steps = buildRoutine(minutes, {level, board: board.checked, focus});
+  const activeVariant = preparedPlan ? 'a' : variant;
+  $('change-routine').disabled = Boolean(preparedPlan);
+  $('routine-variant').textContent = `Circuito ${activeVariant.toUpperCase()}${preparedPlan ? ' · Plan' : ''}`;
+  steps = buildRoutine(minutes, {level, board:board.checked, focus, variant:activeVariant});
   showPhaseSummary(steps);
-  const names = [...new Set(steps.filter(s => s.kind === 'work').map(s => s.title))];
+  const names = steps.filter(step => step.kind === 'work').map(step => step.title);
   $('preview').replaceChildren(...names.map(name => {
     const item = document.createElement('li');
     item.textContent = name;

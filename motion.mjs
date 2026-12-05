@@ -1,6 +1,7 @@
 // @linked docs/specs/2026-12-05-rigged-demos-design.md
 // @linked docs/specs/2026-12-05-technique-demos-design.md
 // @linked docs/specs/2026-12-05-treadmill-silhouette-design.md
+// @linked docs/specs/2026-12-05-calisthenics-design.md
 // Foot targets are ankles. Y=146 plants the shoe sole on the floor at Y=153.
 const frame = (hip, lean, feet, hands, head = lean) =>
   [...hip, lean, ...feet.flat(), ...hands.flat(), head];
@@ -26,6 +27,19 @@ const sideSteps = [
   const x = (lx + rx) / 2;
   return frame([x,88],0,[[lx,ly],[rx,ry]],[[x-21,91],[x+21,91]],0);
 });
+
+// The same pelvis and limb renderer draws original contact targets for each
+// move. The frontal angels keep distinct left/right sockets during openings.
+const angelClosed = frame([124,88],0,[[118,146],[130,146]],[[106,86],[142,86]]);
+const angelWide = frame([124,94],0,[[96,146],[152,146]],[[81,29],[167,29]]);
+const stepAngelLeft = frame([119,91],0,[[96,146],[130,146]],[[80,39],[160,39]]);
+const stepAngelRight = frame([129,91],0,[[118,146],[152,146]],[[88,39],[168,39]]);
+const jackAir = frame([124,84],0,[[106,133],[142,133]],[[84,47],[164,47]]);
+const lungeBase = frame([123,92],7,[[129,146],[117,146]],[[140,90],[105,91]]);
+const burpeeCrouch = frame([117,116],77,[[121,146],[130,146]],[[154,148],[160,148]],35);
+const burpeeReach = frame([111,117],74,[[66,146],[126,146]],[[154,148],[160,148]],49);
+const burpeePlank = frame([111,121],74,[[62,146],[56,146]],[[154,148],[160,148]],49);
+const deadBase = frame([110,141],-90,[[140,108],[133,105]],[[79,101],[69,103]],-80);
 
 const DEMOS = {
   march,
@@ -70,6 +84,30 @@ const DEMOS = {
     frame([107,117], 68, [kneelingFeet[0],[48,110]], [[189,105],birdHands[1]], 36),
     birdBase,
     frame([107,117], 68, [[56,110],kneelingFeet[1]], [birdHands[0],[181,103]], 36)),
+  lunge: demo(4800, '', lungeBase,
+    frame([121,98],9,[[129,146],[92,139]],[[143,95],[104,93]]),
+    frame([119,109],10,[[129,146],[83,146]],[[139,105],[102,102]]),
+    frame([121,98],9,[[129,146],[92,139]],[[143,95],[104,93]]), lungeBase,
+    frame([121,98],9,[[93,139],[117,146]],[[143,95],[104,93]]),
+    frame([117,109],10,[[80,146],[117,146]],[[139,105],[102,102]]),
+    frame([121,98],9,[[93,139],[117,146]],[[143,95],[104,93]])),
+  stepjack: demo(3100, '', angelClosed,
+    frame([122,90],0,[[104,135],[130,146]],[[89,56],[155,56]]), stepAngelLeft,
+    frame([122,90],0,[[106,137],[130,146]],[[89,56],[155,56]]), angelClosed,
+    frame([126,90],0,[[118,146],[144,135]],[[93,56],[159,56]]), stepAngelRight,
+    frame([126,90],0,[[118,146],[142,137]],[[93,56],[159,56]])),
+  jack: demo(1500, '', angelClosed, jackAir, angelWide, jackAir),
+  burpee: demo(6600, '', standing,
+    frame([112,111],36,stance,[[155,104],[149,107]],16), burpeeCrouch,
+    frame([114,114],76,[[86,119],[130,146]],[[154,148],[160,148]],41), burpeeReach,
+    frame([111,117],74,[[66,146],[85,117]],[[154,148],[160,148]],49), burpeePlank, burpeePlank,
+    frame([111,117],74,[[66,146],[85,117]],[[154,148],[160,148]],49), burpeeReach,
+    frame([114,114],76,[[86,119],[130,146]],[[154,148],[160,148]],41), burpeeCrouch,
+    frame([112,111],36,stance,[[155,104],[149,107]],16)),
+  deadbug: demo(4500, '', deadBase,
+    frame([110,141],-90,[[160,137],[133,105]],[[79,101],[37,128]],-80), deadBase,
+    frame([110,141],-90,[[140,108],[158,137]],[[37,128],[69,103]],-80)),
+  sideplank: demo(1, '', frame([105,131],80,[[60,125],[56,125]],[[160,149],[107,122]],70)),
   plank: demo(1, '',
     frame([105,131], 80, [[54,144],[46,144]], [[163,149],[157,145]], 35)),
 };
@@ -93,9 +131,9 @@ export function getDemo(key) {
 const rad = degrees => degrees * Math.PI / 180;
 const polar = (origin, angle, length) => [origin[0] + Math.cos(rad(angle)) * length, origin[1] + Math.sin(rad(angle)) * length];
 const between = ([x,y], [u,v], ratio) => [x + (u - x) * ratio, y + (v - y) * ratio];
-const frontal = new Set(['side','clasp']);
+const frontal = new Set(['side','clasp','jack','stepjack']);
 const alignment = new Set(['wall','incline','board','plank']);
-const lowPoses = new Set(['board','plank','bridge','bird']);
+const lowPoses = new Set(['board','plank','bridge','bird','deadbug','sideplank']);
 
 // Solve the triangle at every frame. The bend selects one side of the axis
 // from socket to contact. Keeping that side fixed prevents knee reversal.
@@ -169,6 +207,12 @@ export function sampleRig(data, elapsed) {
     const foot = p.slice(3 + i * 2, 5 + i * 2);
     const hand = p.slice(7 + i * 2, 9 + i * 2);
     let leg = chain(pelvis, foot, 30, 29, front ? -sign : 1);
+    if (data.key === 'sideplank') {
+      const drop = 147 - pelvis[1];
+      const knee = [pelvis[0] - Math.sqrt(30**2 - drop**2),147];
+      const ankle = polar(knee,189,29);
+      leg = {root:pelvis,joint:knee,end:ankle,target:ankle};
+    }
     if (data.key === 'bird') {
       // Kneeling knee stays at floor height while the other leg opens back.
       const raised = (147 - foot[1]) / 37;
@@ -177,6 +221,11 @@ export function sampleRig(data, elapsed) {
       leg = {root:pelvis, joint:knee, end:ankle, target:ankle};
     }
     let arm = chain(shoulder, hand, 24, 23, front ? sign : -1);
+    if (data.key === 'sideplank' && !far) {
+      const elbow = [shoulder[0] - Math.sqrt(24**2 - (149-shoulder[1])**2),149];
+      const wrist = [elbow[0]+23,149];
+      arm = {root:shoulder,joint:elbow,end:wrist,target:wrist};
+    }
     if (data.key === 'plank' || data.key === 'bridge') {
       const y = far ? 145 : 149;
       const drop = y - shoulder[1];
@@ -196,6 +245,12 @@ export function samplePose(data, elapsed) {
 }
 
 const cues = {
+  lunge:'Paso corto atrás y rodilla alineada',
+  stepjack:'Abre los brazos y conserva un apoyo',
+  jack:'Salto bajo o pasos laterales',
+  burpee:'Entra y vuelve pie a pie',
+  deadbug:'Brazo y talón contrarios',
+  sideplank:'Mantén la posición y respira',
   warm:'Marcha suave, sin saltar',
   cool:'Afloja los hombros y baja el ritmo',
   march:'Alterna los apoyos sin saltar',
@@ -244,7 +299,7 @@ function taper(a,b,widthA,widthB) {
 }
 
 function footwear(key, [x,y], far, front) {
-  const direction = key === 'bird' || (front && !far) ? -1 : 1;
+  const direction = key === 'bird' || key === 'sideplank' || (front && !far) ? -1 : 1;
   const toe = key === 'heel' ? [far ? 125 : 135,153] : [x+direction*11,y+(key === 'bird' ? 6 : key === 'board' || key === 'plank' ? 9 : key === 'incline' ? 8 : 7)];
   const tip = [toe[0],toe[1]-3.5];
   const heel = [x-direction*4,y+(alignment.has(key) ? 1 : 7)];
