@@ -35,3 +35,7 @@ Las demos calculan las articulaciones entre fotogramas para conservar las propor
 ## Guía por voz
 
 «Ajustar rutina» ofrece la guía opcional y prueba la voz del dispositivo al activarla. Cada fase tiene una indicación breve en español. El usuario puede reescuchar el paso con el reloj en marcha. La locución usa una voz local y atenúa la música mientras se reproduce. [Diseño y criterios](docs/specs/2026-12-05-voice-guidance-design.md)
+
+## Ajustes guardados y voz incluida
+
+En v11, «Guardar ajustes» conserva la rutina habitual en el navegador. El peso se guarda por separado, solo al activar su opción. La guía viene encendida y usa MP3 en español incluidos en la caché. «Probar voz» reproduce una muestra a petición. [Diseño y pruebas](docs/specs/2026-12-05-saved-settings-voice-design.md)

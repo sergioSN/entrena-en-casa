@@ -1,4 +1,4 @@
-// @linked docs/specs/2026-12-05-voice-guidance-design.md
+// @linked docs/specs/2026-12-05-saved-settings-voice-design.md
 
 const technique = {
   march:'Alterna los pies sin saltar.',
@@ -19,79 +19,86 @@ const technique = {
   bird:'Extiende un brazo y la pierna contraria con control.',
 };
 
-export function describeStep(step, next) {
+export function clipForStep(step) {
+  return step.kind === 'work' ? step.key : step.kind;
+}
+
+export function describeStep(step) {
   if (step.kind === 'warm') return 'Calentamiento. Marcha suave, sin saltar.';
   if (step.kind === 'cool') return 'Vuelta a la calma. Camina despacio y respira con calma.';
-  if (step.kind === 'rest') return next?.kind === 'work'
-    ? `Descansa. Después, ${next.title.toLowerCase()}.`
-    : 'Descansa y recupera la respiración.';
+  if (step.kind === 'rest') return 'Descansa y recupera la respiración.';
   return `${step.title}. ${technique[step.key]}`;
 }
 
-export function createVoice({synth = globalThis.speechSynthesis,
-  Utterance = globalThis.SpeechSynthesisUtterance, duck = () => {}, timeoutMs = 14000} = {}) {
-  let active;
-  const supported = Boolean(synth && Utterance && typeof synth.getVoices === 'function'
-    && typeof synth.speak === 'function' && typeof synth.cancel === 'function');
+export const extraClips = {
+  test:'Guía por voz. Te acompañaré durante la rutina.',
+  finish:'Sesión terminada. Respira con calma.',
+};
 
-  function localVoice() {
-    if (!supported) return undefined;
-    try {
-      const voices = synth.getVoices().filter(voice => voice.localService === true && /^es(?:-|$)/i.test(voice.lang));
-      return voices.find(voice => voice.lang.toLowerCase() === 'es-es') ?? voices[0];
-    } catch { return undefined; }
-  }
+export function createVoice({Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext,
+  fetchClip = globalThis.fetch, duck = () => {}, timeoutMs = 14000} = {}) {
+  const buffers = new Map();
+  let context, active;
 
-  function finish(request, {cancelled = false, failed = false} = {}) {
-    if (active !== request) return;
+  function finish(request) {
+    if (active !== request) return false;
     active = undefined;
     clearTimeout(request.timeout);
-    if (cancelled) {
-      try { synth.cancel(); } catch { /* Some engines fail while stopping. */ }
+    request.controller.abort();
+    if (request.source) {
+      request.source.onended = null;
+      try { request.source.stop(); } catch { /* The audio context may have closed. */ }
+      request.source.disconnect();
+      duck(false);
     }
-    if (request.speaking) duck(false);
-    if (failed) request.onFailure();
-  }
-
-  function cancel() {
-    if (active) finish(active, {cancelled:true});
-  }
-
-  function speak(text, onFailure = () => {}) {
-    if (active?.text === text) return true;
-    cancel();
-    const voice = localVoice();
-    if (!voice) return false;
-
-    let utterance;
-    try {
-      utterance = new Utterance(text);
-      utterance.voice = voice;
-      if (utterance.voice?.localService !== true) {
-        onFailure();
-        return true;
-      }
-      utterance.lang = voice.lang;
-      utterance.rate = .96;
-    } catch {
-      onFailure();
-      return true;
-    }
-
-    const request = {text, utterance, onFailure};
-    active = request;
-    utterance.onstart = () => {
-      if (active !== request || request.speaking) return;
-      request.speaking = true;
-      duck(true);
-    };
-    utterance.onend = () => finish(request);
-    utterance.onerror = () => finish(request, {cancelled:true, failed:true});
-    request.timeout = setTimeout(() => finish(request, {cancelled:true, failed:true}), timeoutMs);
-    try { synth.speak(utterance); }
-    catch { finish(request, {cancelled:true, failed:true}); }
     return true;
   }
 
-  return {supported, available:() => Boolean(localVoice()), speak, cancel};
+  function cancel() {
+    if (active) finish(active);
+  }
+
+  async function play(clip, onFailure = () => {}) {
+    if (active?.clip === clip) return;
+    cancel();
+    if (!Audio) {
+      onFailure();
+      return;
+    }
+    const request = {clip, controller:new AbortController()};
+    active = request;
+    request.timeout = setTimeout(() => {
+      if (finish(request)) onFailure();
+    }, timeoutMs);
+    try {
+      if (!context || context.state === 'closed') {
+        context = new Audio();
+        buffers.clear();
+      }
+      const output = context;
+      // Request the unlock before awaiting downloads, within Empezar or Probar voz.
+      await output.resume();
+      if (active !== request) return;
+      if (!buffers.has(clip)) {
+        const url = new URL(`./voice-audio/${clip}.mp3`, import.meta.url);
+        const response = await fetchClip(url, {signal:request.controller.signal});
+        if (!response.ok) throw new Error('Voice clip unavailable');
+        const buffer = await output.decodeAudioData(await response.arrayBuffer());
+        if (active !== request) return;
+        buffers.set(clip,buffer);
+      }
+      const source = output.createBufferSource();
+      source.buffer = buffers.get(clip);
+      source.connect(output.destination);
+      source.onended = () => finish(request);
+      try { source.start(); }
+      catch (error) { source.disconnect(); throw error; }
+      request.source = source;
+      duck(true);
+    } catch {
+      if (finish(request)) onFailure();
+    }
+  }
+
+  return {play, cancel};
 }

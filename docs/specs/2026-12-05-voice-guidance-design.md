@@ -11,3 +11,5 @@ Sergio quiere seguir la rutina sin mirar la pantalla continuamente. La voz se ac
 | VOZ-5 | Caché y pie v10. El módulo, las indicaciones y una voz compatible siguen utilizables sin red. Historial, peso y plan se conservan en la actualización v9→v10. | Prueba de actualización y observación del motor local de Chromium |
 
 No se solicita micrófono, no se usa una voz remota y no se persiste la preferencia. Se omiten cuentas atrás habladas para dejar espacio entre locuciones. Repetir solo se habilita con el reloj en marcha, de modo que nunca modifica el estado del reloj. Codex implementa y verifica. [Patrón de síntesis en LeoCartas](https://github.com/sergioSN/leocartas/blob/16b61c60b3c93b42484da761d701f4fc7638e139/app/src/lib/speech.ts) · [Repetición con gesto](https://github.com/sergioSN/leocartas/blob/16b61c60b3c93b42484da761d701f4fc7638e139/docs/components/ui/repeat-button.md)
+
+Desde v11, los clips incluidos sustituyen la síntesis del navegador. La voz se activa por defecto y guarda su estado en este navegador. [Ajustes y voz incluida](2026-12-05-saved-settings-voice-design.md)
