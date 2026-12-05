@@ -23,3 +23,7 @@
 ## Peso, música por fases y enlace para compartir
 
 El peso puede recordarse solo en este navegador y olvidarse desde «Ajustar rutina». La música empieza desactivada. Al habilitarla, el estilo de ejercicio se alterna con un fondo suave en las demás fases. El icono «Compartir app» está en la cabecera de Inicio y ofrece el enlace canónico mediante el diálogo del dispositivo o el portapapeles. Si falla la copia, Inicio muestra el enlace seleccionado. [Diseño y criterios](docs/specs/2026-12-05-weight-and-music-design.md)
+
+## Técnica y agarres
+
+Las demos usan una figura vectorial articulada con ropa y apoyos reconocibles. Cada figura incluye una indicación técnica junto con las instrucciones del ejercicio. En «Ajustar rutina», la guía plegada compara la posición de las manos con la anchura de los hombros. La plancha de antebrazos aparece en Estándar de Brazos, pecho y abdomen, con una postura fija en el suelo. [Diseño y criterios](docs/specs/2026-12-05-technique-demos-design.md)

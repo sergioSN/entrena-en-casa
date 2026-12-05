@@ -54,3 +54,19 @@ test('PLAN-4: saves only plan count and restarting does not erase the general hi
   assert.equal(storage.getItem('entrena-en-casa:history:v1'),'keep');
   assert.equal(completePlanSession(null,0,120,120),false);
 });
+
+test('TEC-4: a floor-only forearm plank occupies an existing upper standard interval', () => {
+  for (const minutes of DURATIONS) for (const board of [false, true]) {
+    const options = {focus:'upper', board};
+    const standard = buildRoutine(minutes, {...options, level:'standard'});
+    const gentle = buildRoutine(minutes, {...options, level:'gentle'});
+    const plank = standard[5];
+    assert.equal(plank.key, 'plank');
+    assert.equal(plank.kind, 'work');
+    assert.equal(plank.seconds, gentle[5].seconds);
+    assert.match(plank.instructions, /Respira/);
+    assert.match(plank.caution, /rodillas/);
+    assert.equal(standard.reduce((sum, step) => sum + step.seconds, 0), minutes * 60);
+    assert.equal(gentle.some(step => ['plank','board','bird','bridge'].includes(step.key)), false);
+  }
+});

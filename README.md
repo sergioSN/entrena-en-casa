@@ -34,3 +34,5 @@ No hay registro, analítica, perfiles ni sincronización. El historial es local 
 [Criterios de animación y música](docs/specs/2026-12-05-workout-media-design.md) · [Criterios y cálculo del historial](docs/specs/2026-12-05-workout-history-design.md). Para actualizar, abre la app con conexión: se descargará la versión disponible sin interrumpir una rutina. En Inicio, usa «Actualizar app» cuando aparezca o recarga la página. En «Ajustar rutina» puedes probar «Ver animación de ejemplo» y elegir «Música de fondo». En la cabecera de Inicio, usa el icono «Compartir app» para compartir o copiar su enlace público. Si falla la copia, el enlace queda visible y seleccionado para copiarlo manualmente.
 
 [Diseño y criterios del plan y selección por zonas](docs/specs/2026-12-05-training-plan-design.md).
+
+En «Ajustar rutina» puedes abrir la guía de agarres. Los esquemas muestran separación relativa de las manos. Identifica las posiciones admitidas con el manual de tu unidad. En «Brazos, pecho y abdomen» con nivel Estándar hay una plancha de antebrazos en el suelo, incluso en la sesión de 5 minutos. [Demos y técnica](docs/specs/2026-12-05-technique-demos-design.md)
