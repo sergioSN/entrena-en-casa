@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { verifyDefaultMusic } from './browser-default-music.mjs';
 import { verifyVoice } from './browser-voice.mjs';
 import { verifyStretching } from './browser-stretching.mjs';
+import { verifyTreadmillMotion } from './browser-treadmill-motion.mjs';
 import { verifyTreadmill } from './browser-treadmill.mjs';
 import { verifySettings } from './browser-settings.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -449,6 +450,7 @@ try {
   await verifyVoice(browser, url);
   await verifySettings(browser, url);
   await verifyTreadmill(browser, url);
+  await verifyTreadmillMotion(browser, url);
   await verifyStretching(browser, url);
 
   assert.deepEqual(errors, []);

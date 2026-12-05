@@ -253,7 +253,8 @@ function updateMotion() {
   const enabled = motionOverride ?? !motionPreference.matches;
   const label = enabled ? 'Pausar animación' : 'Animar ejercicio';
   if ($('motion-toggle').textContent !== label) $('motion-toggle').textContent = label;
-  demo.setPlaying(enabled && !document.hidden && clock?.status === 'running');
+  const animate = workout?.activity === 'treadmill' ? !motionPreference.matches : enabled;
+  demo.setPlaying(animate && !document.hidden && clock?.status === 'running');
 }
 
 function quietMusic(reset = false) {
@@ -485,9 +486,9 @@ function render(value, announceFinish = true) {
     const phase = treadmill && step.kind === 'rest' ? 'Recuperación' : phaseNames[step.kind];
     $('phase').textContent = phase;
     $('exercise').textContent = step.title;
-    const visible = demo.select(treadmill ? undefined : step.key);
+    const visible = demo.select(step.key);
     $('exercise-demo').hidden = !visible;
-    $('motion-toggle').hidden = !demo.animated;
+    $('motion-toggle').hidden = treadmill || !demo.animated;
     $('instruction').textContent = step.instructions;
     $('caution').textContent = treadmill ? 'La app solo guía. Ajusta el paso con los controles de la cinta.' : step.caution;
     const next = clock.steps[index + 1];
@@ -528,6 +529,7 @@ function launchWorkout(activeSteps, duration, details) {
   workout = {...details, duration, musicStyle:$('music-style').value};
   const treadmill = details.activity === 'treadmill';
   session.dataset.activity = treadmill ? 'treadmill' : 'exercises';
+  $('exercise-demo').setAttribute('aria-hidden', String(treadmill));
   const actions = $('session-actions');
   (treadmill ? $('voice-session-status') : session.querySelector('.media-controls')).before(actions);
   (treadmill ? $('caution') : $('announcement')).before($('next'));
