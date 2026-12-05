@@ -33,8 +33,9 @@ export async function verifyDefaultMusic(browser, url) {
         await finish();
 
         await switchMode('Ejercicios');
-        await page.locator('#settings-panel > summary').tap();
+        await page.locator('#settings-open').tap();
         await page.locator('#music-style').selectOption('hard');
+        await page.locator('#settings-close').tap();
         await switchMode(mode);
         await start.tap();
         await page.locator('#skip').tap();

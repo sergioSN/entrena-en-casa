@@ -62,7 +62,15 @@ function syncWelcome() {
   $('update-notice').hidden = !updateReady || !session.hidden;
   previewDemo.setPlaying((route === 'exercises' || route === 'plan') && !document.hidden && !setup.hidden && $('settings-panel').open && !$('preview-demo').hidden);
 }
-$('settings-panel').addEventListener('toggle', syncWelcome);
+// @linked docs/specs/2026-12-05-top-route-actions-design.md
+const settingsPanel = $('settings-panel'), planPanel = $('plan-panel');
+function openSettings() {
+  if (!settingsPanel.open) settingsPanel.showModal();
+  syncWelcome();
+}
+$('settings-open').addEventListener('click', openSettings);
+settingsPanel.addEventListener('close', syncWelcome);
+$('plan-open').addEventListener('click', () => planPanel.showModal());
 $('preview-motion-toggle').addEventListener('click', () => {
   const opening = $('preview-demo').hidden;
   $('preview-demo').hidden = !opening;
@@ -238,7 +246,10 @@ function renderPlan(message = '') {
   }));
 }
 
-$('plan-prepare').addEventListener('click', () => openRoute('plan'));
+$('plan-prepare').addEventListener('click', () => {
+  planPanel.close();
+  openRoute('plan');
+});
 $('plan-restart').addEventListener('click', () => {
   const restarted = restartPlan(storage);
   renderPlan(restarted ? 'Plan reiniciado. El historial sigue guardado.' : 'No se pudo reiniciar el plan en este navegador.');
@@ -381,14 +392,16 @@ function presentRoute(next, moveFocus = true) {
   $('route-form').hidden = picker;
   $('choose').setAttribute('aria-labelledby', picker ? 'picker-heading' : 'headline');
   $('headline').textContent = treadmillMode ? 'Cinta' : plan ? 'Próxima sesión del plan' : 'Ejercicios';
-  $('route-back').textContent = plan ? 'Volver a Ejercicios' : 'Volver a elegir';
+  $('route-back').setAttribute('aria-label', plan ? 'Atrás: volver a Ejercicios' : 'Atrás: volver a elegir');
   $('route-focus').hidden = treadmillMode || plan;
   $('route-level').hidden = treadmillMode;
   $('level-guidance').hidden = treadmillMode;
   $('route-duration').hidden = plan;
-  $('settings-panel').hidden = picker;
-  if (previous !== route) $('settings-panel').open = false;
-  $('plan-panel').hidden = route !== 'exercises';
+  if (previous !== route) {
+    if (settingsPanel.open) settingsPanel.close();
+    if (planPanel.open) planPanel.close();
+  }
+  $('plan-open').hidden = route !== 'exercises';
   for (const id of ['exercise-settings','circuit-settings','save-settings']) $(id).hidden = treadmillMode;
   for (const id of ['treadmill-options','treadmill-guide','how-treadmill']) $(id).hidden = !treadmillMode;
 
@@ -399,10 +412,9 @@ function presentRoute(next, moveFocus = true) {
   if (moveFocus) {
     const target = picker
       ? $(previous === 'treadmill' ? 'mode-treadmill' : 'mode-exercises')
-      : previous === 'plan' && !$('plan-prepare').hidden ? $('plan-prepare') : $('headline');
+      : previous === 'plan' && route === 'exercises' ? $('plan-open') : $('headline');
     target.focus({preventScroll:true});
-    if (target === $('plan-prepare')) target.scrollIntoView({block:'nearest'});
-    else scrollTo(0,0);
+    scrollTo(0,0);
   }
   syncWelcome();
 }
@@ -622,7 +634,7 @@ $('start').addEventListener('click', () => {
     return;
   }
   if (!weightInput.validity.valid) {
-    $('settings-panel').open = true;
+    openSettings();
     weightInput.reportValidity();
     return;
   }

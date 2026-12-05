@@ -48,8 +48,17 @@
           </div>
         </div>
         <div id="route-form" hidden>
-          <button type="button" class="quiet route-back" id="route-back">Volver a elegir</button>
-          <h1 id="headline" tabindex="-1">Ejercicios</h1>
+          <div class="route-title">
+            <button type="button" class="quiet route-back" id="route-back" aria-label="Atrás: volver a elegir">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+              Atrás
+            </button>
+            <h1 id="headline" tabindex="-1">Ejercicios</h1>
+          </div>
+          <div class="route-actions">
+            <button type="button" class="quiet" id="settings-open" aria-haspopup="dialog" aria-controls="settings-panel">Ajustar rutina</button>
+            <button type="button" class="quiet" id="plan-open" aria-haspopup="dialog" aria-controls="plan-panel">Plan de entrenamiento</button>
+          </div>
           <p id="plan-prepared" class="notice" hidden></p>
         <fieldset class="choices levels treadmill-options" id="treadmill-options" hidden>
           <legend>Ritmo</legend>
@@ -81,9 +90,11 @@
         </div>
         <button type="button" class="quiet" id="how-open" aria-haspopup="dialog">Cómo funciona</button>
       </section>
-      <section class="home-menu" aria-label="Más opciones">
-      <details class="disclosure" id="settings-panel" hidden>
-        <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2M11 4v4m-4 2v4m7 2v4"/></svg><span>Ajustar rutina</span></summary>
+      <dialog id="settings-panel" class="route-panel" aria-labelledby="settings-heading">
+        <div class="route-panel-heading">
+          <h2 id="settings-heading">Ajustar rutina</h2>
+          <form method="dialog"><button class="quiet" id="settings-close" autofocus>Cerrar</button></form>
+        </div>
         <div class="disclosure-body">
         <button type="button" class="quiet" id="save-settings">Guardar ajustes</button>
         <p class="caption voice-status" id="settings-status" role="status"></p>
@@ -175,9 +186,12 @@
           </details>
         </div>
         </div>
-      </details>
-      <details class="disclosure" id="plan-panel" hidden>
-        <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12M4 5h.01M4 12h.01M4 19h.01"/></svg><span>Plan de entrenamiento</span></summary>
+      </dialog>
+      <dialog id="plan-panel" class="route-panel" aria-labelledby="plan-heading">
+        <div class="route-panel-heading">
+          <h2 id="plan-heading">Plan de entrenamiento</h2>
+          <form method="dialog"><button class="quiet" id="plan-close" autofocus>Cerrar</button></form>
+        </div>
         <div class="disclosure-body">
         <h3 id="plan-title">Coge ritmo en casa</h3>
         <p>6 sesiones de 5 a 15 minutos. Hazlas a tu ritmo, dejando días de descanso entre ellas.</p>
@@ -191,7 +205,8 @@
         </details>
         <p class="caption plan-note" id="plan-note">Para que cuente, llega al final con al menos el 80 % del tiempo de ejercicios hecho. Tus datos se guardan en este navegador.</p>
         </div>
-      </details>
+      </dialog>
+      <section class="home-menu" aria-label="Más opciones">
       <details class="disclosure" id="history-panel">
         <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 15v2m5-6v6m5-10v10"/></svg><span>Mi progreso</span></summary>
         <div class="disclosure-body">
@@ -322,6 +337,6 @@
       <path class="demo-guide"/>
     </svg>
   </template>
-  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 18</small></footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 19</small></footer>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Inicio por recorridos
 
-Inicio ofrece Ejercicios y Cinta sin una elección activa. Al entrar se muestran los controles de esa actividad, un resumen y un Empezar. Volver a elegir retorna al selector y devuelve el foco. La recarga muestra el selector incluso con ajustes guardados.
+Inicio ofrece Ejercicios y Cinta sin una elección activa. Al entrar se muestran los controles de esa actividad, un resumen y un Empezar. La flecha Atrás retorna al selector y devuelve el foco. [Ubicación desde v19](2026-12-05-top-route-actions-design.md). La recarga muestra el selector incluso con ajustes guardados.
 
 En Ejercicios se eligen zona, nivel y tiempo directamente. Cinta ofrece ritmo y tiempo. Los ajustes de voz, música y estilo son compartidos. Tabla y peso pertenecen a Ejercicios. Volver a elegir no borra lo seleccionado. Cinta conserva las elecciones en memoria durante la visita.
 

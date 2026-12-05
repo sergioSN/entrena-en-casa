@@ -73,10 +73,10 @@ export async function verifyStretching(browser, url) {
       await closeHelp.tap();
       await shot('inicio-cinta');
       await enterRoute(page);
-      const settings = page.locator('#settings-panel > summary');
+      const settings = page.locator('#settings-open');
       await settings.tap();
       await page.locator('#voice-enabled').uncheck();
-      await settings.tap();
+      await page.locator('#settings-close').tap();
 
       const cases = [
         {label:'Cuerpo completo', moves:['Pantorrilla','Hombro'], timeToCool:225000, totalCool:75000},
@@ -86,9 +86,7 @@ export async function verifyStretching(browser, url) {
       ];
       for (const [index, item] of cases.entries()) {
         if (item.focus) {
-          await settings.tap();
           await page.getByText(item.focus,{exact:true}).tap();
-          await settings.tap();
         }
         if (item.treadmill) await enterRoute(page,'treadmill');
         await start.tap();

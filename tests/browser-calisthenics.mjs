@@ -16,7 +16,7 @@ export async function verifyCalisthenics(browser,url) {
       await page.reload();
       await enterRoute(page);
       await page.clock.install();
-      const settings = page.locator('#settings-panel > summary');
+      const settings = page.locator('#settings-open');
       const change = page.locator('#change-routine');
       const preview = () => page.locator('#preview li').allTextContents();
       const start = page.locator('#start'), skip = page.locator('#skip');
@@ -29,6 +29,7 @@ export async function verifyCalisthenics(browser,url) {
       async function compareRoutine() {
         const expected = await preview();
         const actual = [];
+        if (await page.locator('#settings-close').isVisible()) await page.locator('#settings-close').tap();
         await start.tap();
         for (const title of expected) {
           await skip.tap();
@@ -64,8 +65,8 @@ export async function verifyCalisthenics(browser,url) {
       const bounds = await start.boundingBox();
       assert.ok(bounds.y + bounds.height <= height);
       await page.getByText('30 min',{exact:true}).tap();
-      await settings.tap();
       await page.getByText('Estándar',{exact:true}).tap();
+      await settings.tap();
       await page.locator('#music').uncheck();
       const a = await preview();
       await change.tap();
@@ -74,8 +75,8 @@ export async function verifyCalisthenics(browser,url) {
       await page.reload();
       await enterRoute(page);
       await page.getByText('15 min',{exact:true}).tap();
-      await settings.tap();
       await page.getByText('Estándar',{exact:true}).tap();
+      await settings.tap();
       assert.equal(await page.locator('#routine-variant').textContent(),'Circuito B');
       await compareRoutine();
 
@@ -83,15 +84,17 @@ export async function verifyCalisthenics(browser,url) {
       const settingsPanel = page.locator('#settings-panel');
       if (await settingsPanel.getAttribute('open') === null) await settings.tap();
       await page.locator('#save-settings').tap();
-      await page.locator('#plan-panel > summary').tap();
+      await page.locator('#settings-close').tap();
+      await page.locator('#plan-open').tap();
       await page.locator('#plan-prepare').tap();
       assert.equal(await page.locator('#routine-variant').textContent(),'Circuito A · Plan');
       assert.equal(await change.isDisabled(),true);
       await page.locator('#route-back').tap();
-      await page.locator('#plan-prepare').waitFor();
+      await page.locator('#plan-open').waitFor();
       assert.equal(await page.locator('#routine-variant').textContent(),'Circuito B');
       await settings.tap();
       await change.tap();
+      await page.locator('#settings-close').tap();
       await page.getByText('30 min',{exact:true}).tap();
       await compareRoutine();
       assert.deepEqual([...seen].sort(),Object.keys(sampleTimes).sort());

@@ -174,7 +174,6 @@ dialog::backdrop{background:#172335ac}dialog h2{margin:0 0 6px}
 /* @linked docs/specs/2026-12-05-neutral-home-design.md */
 #route-picker .routine-modes{margin:20px 0 12px}
 #route-picker .routine-modes button{min-height:64px;font-size:1.125rem}
-#route-form .route-back{margin:0 0 8px}
 #route-form h1{font-size:clamp(1.65rem,7vw,2.35rem)}
 #route-form .choices{margin:10px 0 0}
 #route-form .choices .choice{min-height:46px}
@@ -189,3 +188,14 @@ dialog::backdrop{background:#172335ac}dialog h2{margin:0 0 6px}
 #route-form #route-level .choice{padding-inline:2px;font-size:.79rem}
 #level-description{grid-column:1/-1;margin:0;line-height:1.25}
 #level-guidance{margin-inline:auto;max-width:42ch}
+
+
+/* @linked docs/specs/2026-12-05-top-route-actions-design.md */
+.route-title,.route-actions,.route-panel-heading{display:flex;align-items:center;gap:8px}
+#route-form .route-back{flex:none;gap:5px;padding-inline:8px;color:var(--blue)}
+.route-actions{margin:10px 0}
+.route-actions button{font-size:.84rem;padding-inline:9px;min-height:46px}
+.route-panel{max-height:calc(100% - 32px);overscroll-behavior:contain}
+.route-panel-heading{justify-content:space-between}
+.route-panel-heading h2{font-size:1.16rem;line-height:1.2;margin:0}
+.route-panel .disclosure-body{padding:12px 0 0}

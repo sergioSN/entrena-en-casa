@@ -58,7 +58,8 @@ export async function verifyTreadmill(browser,url) {
       await treadmill.focus();
       await page.keyboard.press('Enter');
       assert.equal(await page.locator('#headline').textContent(),'Cinta');
-      assert.equal(await page.locator('#settings-panel').isVisible(),true);
+      assert.equal(await page.locator('#settings-open').isVisible(),true);
+      assert.equal(await page.locator('#settings-panel').isVisible(),false);
       assert.equal(await page.locator('#exercise-settings').isVisible(),false);
       assert.equal(await page.locator('#plan-panel').isVisible(),false);
       assert.equal(await page.locator('#start').count(),1);
