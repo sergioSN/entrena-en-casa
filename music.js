@@ -1,3 +1,4 @@
+// @linked docs/specs/2026-12-05-voice-guidance-design.md
 // @linked docs/specs/2026-12-05-rigged-demos-design.md
 // @linked docs/specs/2026-12-05-weight-and-music-design.md
 const tau = 2 * Math.PI;
@@ -118,7 +119,8 @@ function compose(context, track) {
 // Call play on the user's gesture or when an already enabled session changes phase.
 export function createMusic(Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
   const buffers = new Map();
-  let context, source, currentTrack, startedAt;
+  let context, gain, source, currentTrack, startedAt;
+  let ducked = false;
   let offset = 0;
   let attempt = 0;
 
@@ -139,7 +141,10 @@ export function createMusic(Audio = globalThis.AudioContext ?? globalThis.webkit
     currentTrack = track;
     let timeout;
     try {
-      if (!context || context.state === 'closed') context = new Audio();
+      if (!context || context.state === 'closed') {
+        context = new Audio();
+        gain = undefined;
+      }
       // A blocked output can leave the browser's resume promise pending.
       const resumed = await Promise.race([
         context.resume().then(() => true),
@@ -150,7 +155,13 @@ export function createMusic(Audio = globalThis.AudioContext ?? globalThis.webkit
       const next = context.createBufferSource();
       next.buffer = buffers.get(track);
       next.loop = true;
-      next.connect(context.destination);
+      if (!gain) {
+        const level = context.createGain();
+        level.gain.value = ducked ? .28 : 1;
+        level.connect(context.destination);
+        gain = level;
+      }
+      next.connect(gain);
       try {
         next.start(0, offset);
       } catch (error) {
@@ -175,5 +186,10 @@ export function createMusic(Audio = globalThis.AudioContext ?? globalThis.webkit
     buffers.clear();
     offset = 0;
   }
-  return { play, pause, stop };
+  function setDucked(value) {
+    ducked = value;
+    if (gain) gain.gain.value = ducked ? .28 : 1;
+  }
+
+  return { play, pause, stop, setDucked };
 }

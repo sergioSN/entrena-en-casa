@@ -2,8 +2,8 @@
 const SCOPE = self.registration.scope;
 const PREFIX = 'entrena-en-casa:' + new URL(SCOPE).pathname + ':';
 // @linked docs/specs/2026-12-05-workout-update-design.md
-const CACHE = PREFIX + 'v9';
-const ASSETS = ['./', './index.html', './styles.css', './app.mjs', './routines.mjs', './timer.mjs', './motion.mjs', './music.js', './history.mjs', './plan.mjs', './manifest.webmanifest', './icons/app.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE = PREFIX + 'v10';
+const ASSETS = ['./', './index.html', './styles.css', './app.mjs', './routines.mjs', './timer.mjs', './motion.mjs', './music.js', './voice.mjs', './history.mjs', './plan.mjs', './manifest.webmanifest', './icons/app.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const absoluteAssets = ASSETS.map(asset => new URL(asset, SCOPE).href);
 const entry = new URL('./index.html', SCOPE).href;
 

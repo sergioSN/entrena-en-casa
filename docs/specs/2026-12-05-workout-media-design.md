@@ -10,3 +10,5 @@ El usuario pidió ver cómo se ejecutan los ejercicios y poder acompañarlos con
 Decisiones: SVG local en lugar de vídeo por tamaño y control de movimiento; síntesis local en lugar de streaming por acceso sin red y ausencia de pistas de terceros. Dot decide sobre presentación, pruebas e integración. Sergio conserva la decisión sobre nuevos ejercicios, alcance o estilos musicales. No hay decisiones bloqueantes.
 
 En v8 se actualizan todas las ilustraciones y cada una incorpora una indicación de técnica. La plancha se muestra en una postura fija. [Criterios TEC-1 y TEC-2](2026-12-05-technique-demos-design.md)
+
+En v10, la [guía por voz local](2026-12-05-voice-guidance-design.md) añade una locución opcional y atenúa la música mientras habla.

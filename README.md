@@ -36,3 +36,5 @@ No hay registro, analítica, perfiles ni sincronización. El historial es local 
 [Diseño y criterios del plan y selección por zonas](docs/specs/2026-12-05-training-plan-design.md).
 
 En «Ajustar rutina» puedes abrir la guía de agarres. Los esquemas muestran separación relativa de las manos. Identifica las posiciones admitidas con el manual de tu unidad. En «Brazos, pecho y abdomen» con nivel Estándar hay una plancha de antebrazos en el suelo, incluso en la sesión de 5 minutos. [Demos y técnica](docs/specs/2026-12-05-technique-demos-design.md)
+
+En «Ajustar rutina», activa «Guía por voz» para probar la voz del dispositivo. Durante la sesión, «Repetir indicación» vuelve a leer el paso actual. La función requiere una voz local en español que el navegador pueda usar. Las indicaciones en pantalla siguen disponibles.
