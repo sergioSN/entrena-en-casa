@@ -1,4 +1,5 @@
 // @linked docs/specs/2026-12-05-treadmill-design.md
+import { enterRoute } from './browser-routes.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { observeAudioFiles } from './browser-voice.mjs';
@@ -41,20 +42,24 @@ export async function verifyTreadmill(browser,url) {
         assert.ok(box && box.x>=0 && box.y>=0 && box.x+box.width<=width && box.y+box.height<=height);
       };
 
-      assert.equal(await exercises.getAttribute('aria-pressed'),'true');
+      assert.equal(await start.isVisible(),false);
       assert.equal(await help.isVisible(),false);
       await inFold(exercises);
       await inFold(treadmill);
+      await enterRoute(page);
       await inFold(start);
-      await inFold(guide);
+      assert.equal(await guide.isVisible(),true);
       assert.match(await start.textContent(),/15 min/);
       await recordShot('ejercicios');
       await page.getByText('30 min',{exact:true}).tap();
 
+      await page.locator('#route-back').tap();
+      await treadmill.waitFor();
       await treadmill.focus();
       await page.keyboard.press('Enter');
-      assert.equal(await treadmill.getAttribute('aria-pressed'),'true');
-      assert.equal(await page.locator('#settings-panel').isVisible(),false);
+      assert.equal(await page.locator('#headline').textContent(),'Cinta');
+      assert.equal(await page.locator('#settings-panel').isVisible(),true);
+      assert.equal(await page.locator('#exercise-settings').isVisible(),false);
       assert.equal(await page.locator('#plan-panel').isVisible(),false);
       assert.equal(await page.locator('#start').count(),1);
       assert.equal(await page.locator('input[name=minutes]:visible').count(),3);
@@ -134,7 +139,7 @@ export async function verifyTreadmill(browser,url) {
       assert.ok(partial.seconds>=2 && partial.seconds<5);
       assert.equal(partial.activity,'treadmill');
       assert.ok(await page.locator('#history-list').getByText(/Cinta/).count()>=2);
-      await exercises.tap();
+      await enterRoute(page);
       assert.match(await start.textContent(),/30 min/);
       assert.equal(await page.locator('input[name=focus][value=upper]').isChecked(),true);
       assert.equal(await page.locator('#board').isChecked(),true);

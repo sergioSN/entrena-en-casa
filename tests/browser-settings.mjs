@@ -1,4 +1,5 @@
 // @linked docs/specs/2026-12-05-saved-settings-voice-design.md
+import { enterRoute } from './browser-routes.mjs';
 import assert from 'node:assert/strict';
 import { SETTINGS_KEY } from '../settings.mjs';
 
@@ -10,6 +11,7 @@ export async function verifySettings(browser,url) {
       await page.goto(url);
       await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
       await context.setOffline(true);
+      await enterRoute(page);
       const panel = page.locator('#settings-panel > summary');
       const save = page.getByRole('button',{name:'Guardar ajustes'});
       const status = page.locator('#settings-status');
@@ -42,6 +44,7 @@ export async function verifySettings(browser,url) {
       assert.deepEqual(JSON.parse(await weightStored()),{kg:72.5});
 
       await page.reload();
+      await enterRoute(page);
       assert.match(await begin.textContent(),/30 min/);
       assert.equal(await weight.inputValue(),'72.5');
       assert.equal(await page.locator('#board').isChecked(),true);
@@ -52,13 +55,16 @@ export async function verifySettings(browser,url) {
       await page.locator('#plan-panel > summary').tap();
       await page.locator('#plan-prepare').tap();
       assert.match(await begin.textContent(),/5 min/);
+      await panel.tap();
       await save.tap();
       assert.match(await status.textContent(),/no sustituye tu rutina habitual/);
       assert.equal((await stored()).minutes,30);
       assert.equal((await stored()).focus,'upper');
-      await page.locator('#free-training').tap();
+      await page.locator('#route-back').tap();
+      await page.locator('#plan-prepare').waitFor();
       assert.match(await begin.textContent(),/30 min/);
 
+      await panel.tap();
       await page.getByRole('button',{name:'Olvidar peso'}).tap();
       assert.equal(await weightStored(),null);
       await weight.fill('68');
@@ -73,6 +79,7 @@ export async function verifySettings(browser,url) {
       assert.equal(await page.locator('#remember-weight').isChecked(),false);
       assert.match(await weightStatus.textContent(),/No se pudo guardar/);
       await page.reload();
+      await enterRoute(page);
       assert.match(await begin.textContent(),/30 min/);
       assert.equal(await weight.inputValue(),'');
       assert.equal(await page.locator('#voice-enabled').isChecked(),false);

@@ -1,5 +1,6 @@
 // @linked docs/specs/2026-12-05-entrena-en-casa-design.md
 // Optional developer-only smoke: use an installed Playwright without adding a site dependency.
+import { enterRoute, verifyRoutes } from './browser-routes.mjs';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -68,6 +69,7 @@ try {
     };
   });
   await page.goto(url + '?test=local#ayuda');
+  await enterRoute(page);
   assert.equal(await page.title(), 'Entrena en casa');
   assert.equal(await page.locator('#update-app').isVisible(), false);
   const share = page.getByRole('button', {name:'Compartir app', exact:true});
@@ -188,6 +190,7 @@ try {
   await page.waitForFunction(() => navigator.serviceWorker.controller != null);
   await context.setOffline(true);
   await page.reload();
+  await enterRoute(page);
   const previous = await page.evaluate(() => JSON.parse(localStorage.getItem('entrena-en-casa:history:v1') || '[]').length);
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -225,6 +228,7 @@ try {
   await page.locator('#weight').fill('71.25');
   await page.locator('#weight').fill('501');
   await page.reload();
+  await enterRoute(page);
   await page.locator('#settings-panel > summary').click();
   assert.equal(await page.locator('#weight').inputValue(), '71.25');
   assert.equal(await page.getByRole('checkbox', {name:'Recordar mi peso en este navegador'}).isChecked(), true);
@@ -233,6 +237,7 @@ try {
   assert.equal(await page.getByRole('checkbox', {name:'Recordar mi peso en este navegador'}).isChecked(), false);
   await page.locator('#weight').fill('65');
   await page.reload();
+  await enterRoute(page);
   assert.equal(await page.locator('#weight').inputValue(), '');
   await page.locator('#history-panel summary').click();
   assert.equal(await page.locator('#history-list li').count(), previous + 1);
@@ -252,25 +257,24 @@ try {
   await page.locator('#plan-panel > summary').click();
   await page.getByText('Ver las 6 sesiones',{exact:true}).click();
   assert.equal(await page.locator('#plan-sessions li').count(),6);
-  await page.getByRole('button',{name:'Preparar sesión del plan'}).click();
-  await page.getByText('Piernas y glúteos',{exact:true}).click();
-  assert.equal(await page.locator('#plan-prepared').isVisible(),false);
-  await page.getByRole('button',{name:'Preparar sesión del plan'}).click();
-  assert.match(await page.locator('#plan-prepared').textContent(),/Sesión 1 del plan/);
-  await page.getByRole('link',{name:'Ir a rutina libre'}).click();
-  assert.equal(await page.locator('#plan-prepared').isVisible(),false);
-  await page.getByRole('button',{name:'Preparar sesión del plan'}).click();
+  const nextPlan = page.getByRole('button',{name:'Ver próxima sesión'});
+  await nextPlan.click();
+  assert.match(await page.locator('#plan-prepared').textContent(),/Sesión 1 de 6/);
+  assert.equal(await page.locator('#route-focus').isVisible(),false);
+  await page.locator('#route-back').click();
+  await nextPlan.click();
   await page.getByRole('button',{name:'Empezar 5 min'}).click();
   for (let i=0;i<10;i++) await page.getByRole('button',{name:'Saltar paso'}).click();
   assert.match(await page.locator('#plan-outcome').textContent(),/No se ha avanzado/);
   assert.equal(await page.locator('#plan-progress').evaluate(el=>el.value),0);
   await page.getByRole('button',{name:'Volver a las rutinas'}).click();
   await page.clock.install();
-  await page.getByRole('button',{name:'Preparar sesión del plan'}).click();
+  await nextPlan.click();
   await page.getByRole('button',{name:'Empezar 5 min'}).click();
   await page.clock.fastForward(301000);
   await page.getByText('Sesión 1 de 6 del plan completada.',{exact:true}).waitFor();
   await page.reload();
+  await enterRoute(page);
   assert.match(await page.locator('#plan-summary').textContent(),/1 de 6.*Piernas y glúteos/);
   assert.equal(await page.locator('#plan-progress').evaluate(el=>el.value),1);
   // AUDIO-1/2: accelerated routine time leaves the native audio clock untouched.
@@ -369,6 +373,7 @@ try {
     return audio.context.state === 'suspended' && audio.stopped === audio.sources;
   });
   await page.reload();
+  await enterRoute(page);
   await page.evaluate(() => { window.noAudioOutput = true; });
   await page.locator('#settings-panel > summary').click();
   await page.locator('#music').check();
@@ -377,6 +382,7 @@ try {
   await page.clock.fastForward(45100);
   assert.equal(await page.locator('#phase').textContent(), 'Ejercicio');
   await page.reload();
+  await enterRoute(page);
   await page.evaluate(() => {
     window.AudioContext.prototype.resume = () => new Promise(() => {});
   });
@@ -388,6 +394,7 @@ try {
   await page.clock.fastForward(43100);
   assert.equal(await page.locator('#phase').textContent(), 'Ejercicio');
   await page.reload();
+  await enterRoute(page);
   // TEC-1–4: inspect native SVG poses and the optional guide at both mobile widths.
   for (const [width, height] of [[320,640], [390,844]]) {
     const technique = await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
@@ -399,6 +406,7 @@ try {
       await locator.screenshot({path:join(pictures, `${width}-${name}.png`)});
     };
     await demoPage.goto(url);
+    await enterRoute(demoPage);
     await demoPage.clock.install();
     const start = await demoPage.locator('#start').boundingBox();
     assert.ok(start.y + start.height <= height);
@@ -447,6 +455,7 @@ try {
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:process.env.UX_SCREENSHOT});
   }
+  await verifyRoutes(browser, url);
   await verifyCalisthenics(browser, url);
   await verifyDefaultMusic(browser, url);
   await verifyVoice(browser, url);

@@ -1,4 +1,5 @@
 // @linked docs/specs/2026-12-05-treadmill-silhouette-design.md
+import { enterRoute } from './browser-routes.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
@@ -16,7 +17,7 @@ export async function verifyTreadmillMotion(browser,url) {
       const svg = page.locator('#exercise-demo svg');
       const pose = () => svg.locator('.demo-shin').evaluateAll(nodes => nodes.map(node => node.getAttribute('d')));
       const skip = () => page.locator('#skip').tap();
-      const exerciseMode = name => page.getByRole('button',{name,exact:true}).tap();
+      const exerciseMode = name => enterRoute(page,name === 'Cinta' ? 'treadmill' : 'exercises');
       const expected = key => svg.getAttribute('data-exercise').then(actual=>assert.equal(actual,key));
       const controls = async () => {
         const boxes = [await timer.boundingBox(),await pause.boundingBox()];
