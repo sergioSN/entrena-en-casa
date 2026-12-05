@@ -24,6 +24,10 @@
 
   <main class="wrap" id="contenido">
     <noscript><p class="notice">Activa JavaScript para elegir y seguir una rutina.</p></noscript>
+    <aside class="notice update-notice" id="update-notice" hidden>
+      <span role="status">Actualización lista.</span>
+      <button type="button" class="quiet" id="update-app">Actualizar app</button>
+    </aside>
     <div id="setup">
       <section class="hero" aria-labelledby="headline">
         <p class="eyebrow"><span aria-hidden="true"></span> TU ESPACIO DE MOVIMIENTO</p>
@@ -34,6 +38,26 @@
           <circle cx="90" cy="85" r="77"/><circle cx="90" cy="85" r="62"/><circle cx="90" cy="85" r="47"/>
           <path d="M37 106 64 79l18 13 32-37 25 12"/><path d="m123 63 17 4-2-17"/>
         </svg>
+      </section>
+
+      <section class="panel media-preview" aria-labelledby="media-preview-title">
+        <h2 id="media-preview-title">Animación y música</h2>
+        <p>Durante la rutina verás cómo hacer cada ejercicio.</p>
+        <button type="button" class="quiet" id="preview-motion-toggle" aria-controls="preview-demo" aria-expanded="false">Ver animación de ejemplo</button>
+        <figure id="preview-demo" class="exercise-demo" hidden>
+          <svg viewBox="0 0 248 166" aria-hidden="true">
+            <path class="demo-ground" d="M25 153H223"/>
+            <path class="demo-equipment"/>
+            <g class="demo-person">
+              <polyline class="demo-far"/><polyline class="demo-far"/><polyline/><polyline/><polyline/>
+              <circle r="10"/>
+            </g>
+          </svg>
+          <figcaption>Sentarse y levantarse · ve a tu ritmo</figcaption>
+        </figure>
+        <div class="board-row media-setting">
+          <label class="board-toggle"><input type="checkbox" id="music" aria-describedby="music-help"><span><b>Música de fondo</b><small id="music-help">Opcional · suena al empezar la rutina</small></span></label>
+        </div>
       </section>
 
       <section class="panel choose" aria-labelledby="pick-title">
@@ -53,9 +77,6 @@
         <div class="board-row">
           <label class="board-toggle"><input type="checkbox" id="board" aria-describedby="board-help" disabled><span><b>Usar tabla de flexiones</b><small id="board-help">Opcional · elige Estándar para usarla</small></span></label>
           <span class="optional" aria-hidden="true">OPCIONAL</span>
-        </div>
-        <div class="board-row media-setting">
-          <label class="board-toggle"><input type="checkbox" id="music" aria-describedby="music-help"><span><b>Música de fondo</b><small id="music-help">Opcional · instrumental, sin conexión</small></span></label>
         </div>
         <div class="weight-row">
           <label for="weight"><b>Peso en kg</b> <span class="caption">(opcional)</span></label>
@@ -150,6 +171,6 @@
       <form method="dialog" class="session-buttons"><button value="continue" class="quiet" autofocus>Seguir</button><button value="exit" class="primary">Terminar sesión</button></form>
     </dialog>
   </main>
-  <footer class="wrap foot">Entrena en casa <span>·</span> A tu ritmo, sin complicaciones.</footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> A tu ritmo, sin complicaciones. <small>Versión 3</small></footer>
 </body>
 </html>

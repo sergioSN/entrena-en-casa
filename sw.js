@@ -1,13 +1,19 @@
 // @linked docs/specs/2026-12-05-entrena-en-casa-design.md
 const SCOPE = self.registration.scope;
 const PREFIX = 'entrena-en-casa:' + new URL(SCOPE).pathname + ':';
-const CACHE = PREFIX + 'v2';
+// @linked docs/specs/2026-12-05-workout-update-design.md
+const CACHE = PREFIX + 'v3';
 const ASSETS = ['./', './index.html', './styles.css', './app.mjs', './routines.mjs', './timer.mjs', './motion.mjs', './music.js', './history.mjs', './manifest.webmanifest', './icons/app.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const absoluteAssets = ASSETS.map(asset => new URL(asset, SCOPE).href);
 const entry = new URL('./index.html', SCOPE).href;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(absoluteAssets)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(absoluteAssets.map(url => new Request(url, {cache:'reload'})));
+    // Switch only once the complete bundle is stored. Open sessions are not reloaded.
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
@@ -20,7 +26,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(SCOPE)) return;
   if (request.mode === 'navigate') {
-    // Keep HTML and its dependencies on the same release until a new worker takes over.
+    // Keep HTML and its dependencies on the same release in this worker's complete precached release.
     event.respondWith((async () => (await (await caches.open(CACHE)).match(entry)) ?? fetch(request))());
     return;
   }

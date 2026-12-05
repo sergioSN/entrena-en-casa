@@ -119,3 +119,12 @@ dialog h2{margin:0 0 6px}
 .week-chart .chart-value{text-align:right;font-variant-numeric:tabular-nums}
 .history-list li{padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.88rem}
 .history-status:empty{display:none}
+
+/* @linked docs/specs/2026-12-05-workout-update-design.md */
+.media-preview{padding:14px 16px}
+.media-preview h2{margin:0;font-size:1.04rem}
+.media-preview p{margin:4px 0 8px;font-size:.88rem;color:var(--muted)}
+.media-preview .media-setting{margin:9px 0 0;padding-top:5px}
+.media-preview .exercise-demo{max-width:230px;margin:10px auto 0}
+.update-notice{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.foot small{display:inline-block;margin-left:6px;white-space:nowrap}

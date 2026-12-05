@@ -17,6 +17,25 @@ const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let motionOverride, audioRequest = 0, workout, historyLimit = 12;
 const demo = createDemo($('exercise-demo').querySelector('svg'));
 const music = createMusic();
+// @linked docs/specs/2026-12-05-workout-update-design.md
+const previewDemo = createDemo($('preview-demo').querySelector('svg'));
+previewDemo.select('chair');
+let updateReady = false;
+
+function syncWelcome() {
+  $('update-notice').hidden = !updateReady || !session.hidden;
+  previewDemo.setPlaying(!document.hidden && !setup.hidden && !$('preview-demo').hidden);
+}
+$('preview-motion-toggle').addEventListener('click', () => {
+  const opening = $('preview-demo').hidden;
+  $('preview-demo').hidden = !opening;
+  $('preview-motion-toggle').setAttribute('aria-expanded', opening);
+  $('preview-motion-toggle').textContent = opening ? 'Ocultar animación de ejemplo' : 'Ver animación de ejemplo';
+  syncWelcome();
+});
+$('update-app').addEventListener('click', () => {
+  if (updateReady && session.hidden) location.reload();
+});
 let storage;
 try { storage = window.localStorage; } catch { /* Private or restricted storage. */ }
 
@@ -140,6 +159,7 @@ function updateSelection() {
 
 function show(view, heading) {
   for (const pane of [setup, session, finished]) pane.hidden = pane !== view;
+  syncWelcome();
   heading.focus();
   scrollTo({top: 0, behavior: 'instant'});
 }
@@ -271,6 +291,7 @@ renderHistory();
 $('restart').addEventListener('click', () => show(setup, $('headline')));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && !session.hidden && clock?.status === 'running') pauseClock(true);
+  syncWelcome();
 });
 
 function setNetworkState() { $('offline-state').hidden = navigator.onLine; }
@@ -280,8 +301,24 @@ setNetworkState();
 updateSelection();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js')
-    .then(() => navigator.serviceWorker.ready)
+  let hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // Installing for the first time is not an update. Never reload an active routine.
+    if (hadController) {
+      updateReady = true;
+      syncWelcome();
+    }
+    hadController = Boolean(navigator.serviceWorker.controller);
+  });
+  navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'})
+    .then(registration => {
+      const check = () => {
+        if (!document.hidden && navigator.onLine) void registration.update().catch(() => {});
+      };
+      document.addEventListener('visibilitychange', check);
+      window.addEventListener('online', check);
+      return navigator.serviceWorker.ready;
+    })
     .then(() => { $('cache-state').textContent = 'Recursos guardados. Puedes abrir esta versión sin red en este mismo navegador.'; })
     .catch(() => { $('cache-state').textContent = 'No se pudo preparar el acceso sin red en este navegador.'; });
 }
