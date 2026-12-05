@@ -16,8 +16,8 @@ sin abrir ningún menú. El resto sigue disponible en filas claras y plegadas.
   instalación soporta la caché nueva y mantiene 5/15/30 min, música y tabla.
 
 Pruebas: `tests/browser-smoke.mjs` (UX-1 a UX-3 y regresiones) y
-`tests/browser-upgrade.mjs` (UX-4 y actualización v1–v5 a v6).
+`tests/browser-upgrade.mjs` (UX-4 y actualización v1–v6 a v7).
 Responsable de presentación: Dot. El usuario decide ampliaciones posteriores;
 sin decisiones bloqueantes. No se toca el motor de rutinas.
 
-En v6 se mantienen los controles secundarios plegados, incluido «Compartir app» en Ayuda e instalación. [Criterios de v6](2026-12-05-weight-and-music-design.md)
+La cabecera de Inicio incluye el icono «Compartir app» con un objetivo táctil de al menos 44 × 44 px. Compartir y Empezar se ven al abrir en 320 × 640 y 390 × 844 px, con Ayuda plegada. [Criterios de compartir](2026-12-05-weight-and-music-design.md)

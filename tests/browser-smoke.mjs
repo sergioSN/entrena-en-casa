@@ -62,9 +62,19 @@ try {
   await page.goto(url + '?test=local#ayuda');
   assert.equal(await page.title(), 'Entrena en casa');
   assert.equal(await page.locator('#update-app').isVisible(), false);
+  const share = page.getByRole('button', {name:'Compartir app', exact:true});
+  assert.equal(await page.locator('header').locator('#share-app').count(), 1);
+  assert.equal(await share.getAttribute('title'), 'Compartir app');
+  assert.equal((await share.textContent()).trim(), '');
+  assert.equal(await share.locator('svg[aria-hidden="true"]').count(), 1);
   // UX-1/2: the first screen is ready to train, with optional content collapsed.
   for (const [width, height] of [[320,640], [390,844]]) {
     await page.setViewportSize({width,height});
+    const target = await share.boundingBox();
+    assert.ok(target && target.width >= 44 && target.height >= 44, 'share touch target');
+    assert.ok(target.x >= 0 && target.x + target.width <= width && target.y >= 0 && target.y + target.height <= height,
+      'share visible above fold');
+    assert.equal(await page.locator('#help-panel').getAttribute('open'), null);
     const start = await page.locator('#start').boundingBox();
     assert.ok(start && start.y + start.height <= height, 'start visible above fold');
     assert.equal(await page.locator('#settings-panel').getAttribute('open'), null);
@@ -72,11 +82,10 @@ try {
     assert.equal(await page.locator('#history-panel').getAttribute('open'), null);
   }
   // SHARE-1: no external share target or real clipboard is used.
-  const share = page.getByRole('button', {name:'Compartir app'});
   const shareStatus = page.locator('#share-status');
   const shareUrl = 'https://sergiosn.github.io/entrena-en-casa/';
-  assert.equal(await share.isVisible(), false);
-  await page.locator('#help-panel > summary').click();
+  assert.equal(await share.count(), 1);
+  assert.equal(await page.locator('#help-panel button').count(), 0);
   await page.evaluate(() => {
     window.shareCalls = [];
     window.clipboardCalls = [];
@@ -111,7 +120,9 @@ try {
   assert.equal(await manualLink.inputValue(), shareUrl);
   assert.equal(await manualLink.evaluate(el => el.selectionEnd - el.selectionStart), shareUrl.length);
   assert.deepEqual(await page.evaluate(() => window.clipboardCalls), [shareUrl, shareUrl]);
-  await page.locator('#help-panel > summary').click();
+  assert.equal(await manualLink.evaluate(el => el === document.activeElement), true);
+  assert.match(await shareStatus.textContent(), /copiarlo/);
+  assert.equal(await page.locator('#help-panel').getAttribute('open'), null);
   assert.equal(await page.locator('#music').isVisible(), false);
   await page.locator('#settings-panel > summary').click();
   assert.equal(await page.locator('#music').isVisible(), true);
@@ -140,6 +151,7 @@ try {
   await page.getByRole('button', {name:'Empezar 15 min'}).click();
   assert.equal(await page.locator('#exercise').textContent(), 'Calienta poco a poco');
   assert.equal(await page.locator('#exercise').evaluate(el => el === document.activeElement), true);
+  assert.equal(await share.isVisible(), false);
   await page.getByRole('button', {name:'Pausar',exact:true}).click();
   const before = await page.locator('#timer').textContent();
   await page.waitForTimeout(1100);

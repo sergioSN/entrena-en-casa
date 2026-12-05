@@ -35,6 +35,9 @@ button,summary{cursor:pointer}
 .primary:hover{background:var(--blue-hover)}
 .quiet{border:1px solid var(--edge);background:var(--paper);color:var(--ink)}
 .quiet:hover{background:var(--tint)}
+#share-app{min-width:44px;min-height:44px;padding:0;color:var(--blue)}
+#share-status{margin:0;text-align:left}
+#share-status:not(:empty){margin-top:8px}
 #start,#restart{width:100%;font-size:1.04rem;min-height:52px}
 #start{margin-top:12px}
 .icon{width:21px;height:21px;flex:none}
