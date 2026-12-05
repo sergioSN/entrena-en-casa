@@ -9,3 +9,4 @@ lee AGENTS.md común y local, y usa `ship-change` cuando se aplique.
 - Las sesiones deben sumar exactamente los minutos anunciados e incluir calentamiento y vuelta a la calma. La tabla de flexiones es opcional; conservar siempre una alternativa sin ella.
 - Mantener `DESIGN.md` y la especificación enlazada al cambiar controles, datos o funcionamiento sin conexión.
 - Comprobaciones: `npm test`, `node --check app.mjs`, `node --check sw.js`; servir desde una subruta y comprobar selección, pausa y recarga sin conexión. Incrementar la versión de caché al cambiar recursos públicos.
+- Si un cambio afecta a usuarios, compatibilidad o comandos de desarrollo, actualiza el `README.md` en la misma PR con los pasos y etiquetas reales. Enlaza la especificación y las pruebas; no anuncies como publicada una función aún no desplegada.
