@@ -9,6 +9,7 @@ const prefix = '/entrena-en-casa/';
 const previousReleases = [
   '3ec4098ee7a0cbe6c459bcf639aa8ea19dc648f2',
   '5f511fb84051009b14dddabef8c3e7754b06cd22',
+  'bdd57fd60e0a27252f081dbe6c9ec9d79b1ebdc0',
 ];
 const types = {html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webmanifest:'application/manifest+json',svg:'image/svg+xml',png:'image/png'};
 let version, simulateNextRelease = false;
@@ -20,8 +21,8 @@ const server = createServer(async (req, res) => {
     let data = version
       ? execFileSync('git',['show', `${version}:${path}`], {cwd:root, stdio:['ignore','pipe','ignore']})
       : await readFile(new URL(path, root));
-    if (simulateNextRelease && path === 'sw.js') data = data.toString().replace("PREFIX + 'v3'", "PREFIX + 'v4'");
-    if (simulateNextRelease && path === 'index.html') data = data.toString().replace('Versión 3', 'Versión 4');
+    if (simulateNextRelease && path === 'sw.js') data = data.toString().replace("PREFIX + 'v4'", "PREFIX + 'v5'");
+    if (simulateNextRelease && path === 'index.html') data = data.toString().replace('Versión 4', 'Versión 5');
     res.writeHead(200, {'Content-Type':types[path.split('.').at(-1)], 'Cache-Control':'no-store'}).end(data);
   } catch { res.writeHead(404).end(); }
 });
@@ -34,7 +35,7 @@ try {
     const page = await context.newPage();
     await page.goto(`http://127.0.0.1:${server.address().port}${prefix}`);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-    assert.equal(await page.locator('#preview-motion-toggle').count(),0);
+    assert.equal(await page.locator('#plan-prepare').count(),0);
     await page.evaluate(() => localStorage.setItem('entrena-en-casa:history:v1', '[{"date":"2026-12-05","seconds":300,"kcal":null}]'));
     await page.locator('#start').click();
     await page.waitForFunction(() => document.getElementById('pause').textContent === 'Pausar');
@@ -46,7 +47,7 @@ try {
     assert.equal(await page.locator('#pause').textContent(), 'Pausar');
     await context.setOffline(true);
     await page.reload();
-    assert.equal(await page.locator('#preview-motion-toggle').isVisible(), true);
+    assert.equal(await page.locator('#plan-prepare').isVisible(), true);
     assert.equal(await page.locator('#update-app').isVisible(), false);
     await page.locator('#history-panel summary').click();
     assert.equal(await page.locator('#history-list li').count(),1);
@@ -71,8 +72,8 @@ try {
   await page.locator('#exit').click();
   await page.getByRole('button',{name:'Terminar sesión',exact:true}).click();
   await page.getByRole('button',{name:'Actualizar app'}).click();
-  await page.getByText('Versión 4',{exact:true}).waitFor();
+  await page.getByText('Versión 5',{exact:true}).waitFor();
   assert.equal(await page.locator('#update-app').isVisible(), false);
   await context.close();
-  console.log('PASS installation upgrade from v1 and v2, offline reload, preserved history, safe update prompt');
+  console.log('PASS installation upgrade from v1, v2 and v3, offline reload, preserved history, safe update prompt');
 } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
