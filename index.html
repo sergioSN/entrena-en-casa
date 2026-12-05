@@ -57,12 +57,13 @@
           <label><input type="radio" name="minutes" value="15"><span class="choice"><strong>15<span> min</span></strong></span></label>
           <label><input type="radio" name="minutes" value="30"><span class="choice"><strong>30<span> min</span></strong></span></label>
         </fieldset>
+        <p class="caption" id="phase-summary"></p>
         <p id="plan-prepared" class="notice" role="status" hidden></p>
         <button type="button" class="primary" id="start">Empezar 5 min <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
         <p class="selection" id="selection-summary">Cuerpo completo · Suave</p>
         <button type="button" class="quiet how-open" id="how-open" aria-haspopup="dialog">Cómo funciona</button>
         <div id="treadmill-guide" class="treadmill-guide" hidden>
-          <p id="treadmill-format" class="caption"></p>
+          <p>Empieza y termina caminando suave.</p>
           <p>Prepara el teléfono antes de moverte. Sigue el manual de la cinta y usa su clip de seguridad si lo tiene. Usa los controles de la máquina para cambiar el paso o detenerla. Pausar la app solo pausa el reloj.</p>
           <p id="treadmill-jog-hint" hidden>Trota solo si la máquina permite correr y te resulta cómodo. Si te cuesta hablar, sigue caminando.</p>
         </div>
@@ -251,9 +252,20 @@
       <p class="caption voice-status" id="voice-finished-status" role="status"></p>
       <p class="notice" id="workout-result" hidden></p>
       <p class="notice" id="plan-outcome" hidden></p>
-      <button type="button" class="primary" id="restart">Volver a las rutinas</button>
+      <div class="session-buttons">
+        <button type="button" class="primary" id="restart">Volver a las rutinas</button>
+        <button type="button" class="quiet" id="stretch-open" aria-haspopup="dialog" hidden>Estirar</button>
+      </div>
     </section>
 
+    <dialog id="stretch-dialog" aria-labelledby="stretch-title">
+      <h2 id="stretch-title">Estirar</h2>
+      <p class="notice" id="stretch-treadmill-warning" hidden>Detén la cinta con sus controles y baja de la banda antes de estirar.</p>
+      <p id="stretch-area"></p>
+      <p>En suelo firme, mantén 20 s por lado. Estira suavemente, sin rebotes ni dolor. Respira con normalidad.</p>
+      <ol id="stretch-moves"></ol>
+      <form method="dialog"><button type="submit" class="quiet" autofocus>Cerrar</button></form>
+    </dialog>
     <dialog id="how-dialog" aria-labelledby="how-title">
       <h2 id="how-title">Cómo funciona</h2>
       <ol>
@@ -297,6 +309,6 @@
       <path class="demo-guide"/>
     </svg>
   </template>
-  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 12</small></footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 13</small></footer>
 </body>
 </html>

@@ -3,6 +3,8 @@ import { asClock, buildRoutine, FOCUSES } from './routines.mjs';
 import { SessionClock } from './timer.mjs';
 // @linked docs/specs/2026-12-05-treadmill-design.md
 import { buildTreadmill } from './treadmill.mjs';
+// @linked docs/specs/2026-12-05-warmup-stretching-design.md
+import { stretchGuides } from './stretching.mjs';
 // @linked docs/specs/2026-12-05-workout-media-design.md
 import { createDemo } from './motion.mjs';
 import { createMusic } from './music.js';
@@ -367,15 +369,39 @@ $('mode-exercises').addEventListener('click', () => setMode(false));
 $('mode-treadmill').addEventListener('click', () => setMode(true));
 $('how-open').addEventListener('click', () => $('how-dialog').showModal());
 
+function showPhaseSummary(routine) {
+  const warm = timeLabel(routine[0].seconds);
+  const cool = timeLabel(routine.at(-1).seconds);
+  $('phase-summary').textContent = `Calentamiento ${warm} · Vuelta a la calma ${cool}`;
+}
+
+function prepareStretchGuide(area) {
+  const {label, moves} = stretchGuides[area];
+  $('stretch-area').textContent = label;
+  $('stretch-treadmill-warning').hidden = area !== 'treadmill';
+  $('stretch-moves').replaceChildren(...moves.map(([name, instructions]) => {
+    const item = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = name;
+    item.append(title, document.createTextNode(` ${instructions}`));
+    return item;
+  }));
+}
+
+$('stretch-open').addEventListener('click', () => {
+  voice.cancel();
+  $('stretch-dialog').showModal();
+});
+
 function updateSelection() {
   const duration = Number(selected('minutes'));
   if (treadmillMode) {
     treadmillMinutes = duration;
     $('plan-prepared').hidden = true;
     $('start').firstChild.nodeValue = `Empezar en cinta · ${duration} min `;
-    $('treadmill-format').textContent = duration === 5 ? 'Recorrido breve · 2 min suaves al principio y al final'
-      : '5 min suaves al principio y al final';
-    $('treadmill-jog-hint').hidden = selected('treadmill-mode') === 'walk';
+    const mode = selected('treadmill-mode');
+    showPhaseSummary(buildTreadmill(duration, mode));
+    $('treadmill-jog-hint').hidden = mode === 'walk';
     return;
   }
   minutes = duration;
@@ -392,6 +418,7 @@ function updateSelection() {
     ? 'Opcional · elige Estándar para usarla'
     : 'Úsala solo si tienes una tabla estable y sus agarres';
   steps = buildRoutine(minutes, {level, board: board.checked, focus});
+  showPhaseSummary(steps);
   const names = [...new Set(steps.filter(s => s.kind === 'work').map(s => s.title))];
   $('preview').replaceChildren(...names.map(name => {
     const item = document.createElement('li');
@@ -421,6 +448,9 @@ function render(value, announceFinish = true) {
     voice.cancel();
     quietMusic(true);
     const treadmill = workout.activity === 'treadmill';
+    const completedCooldown = clock.elapsedByKind().cool === clock.steps.at(-1).seconds;
+    $('stretch-open').hidden = !completedCooldown;
+    if (completedCooldown) prepareStretchGuide(treadmill ? 'treadmill' : workout.focus);
     recordWorkout(true);
     show(finished, $('finished-title'));
     if (announceFinish && voiceEnabled.checked) say(treadmill ? 'cinta-finish' : 'finish', $('voice-finished-status'));
@@ -489,7 +519,7 @@ function launchWorkout(activeSteps, duration, details) {
   (treadmill ? $('caution') : $('announcement')).before($('next'));
   $('finished-title').textContent = treadmill ? 'Sesión de cinta terminada' : 'Sesión terminada';
   $('finished-message').textContent = treadmill
-    ? 'Baja el paso y detén la máquina con sus controles cuando estés a un ritmo cómodo.'
+    ? 'Baja el paso y detén la cinta con sus controles. Baja de la banda antes de estirar.'
     : 'Has llegado al final. Respira con calma y tómate un momento antes de seguir con tu día.';
   $('exit-message').textContent = treadmill
     ? 'El reloj está en pausa. Usa los controles de la cinta para detener la máquina.'
@@ -524,7 +554,7 @@ $('start').addEventListener('click', () => {
   preparedPlan = null;
   $('plan-prepared').hidden = true;
   const targetWork = steps.filter(step => step.kind === 'work').reduce((n, step) => n + step.seconds, 0);
-  launchWorkout(steps, minutes, {level:selected('level'), weight:weightInput.value, plan, targetWork});
+  launchWorkout(steps, minutes, {level:selected('level'), focus:selected('focus'), weight:weightInput.value, plan, targetWork});
 });
 $('pause').addEventListener('click', () => {
   if (clock.status === 'running') pauseClock();
