@@ -1,4 +1,5 @@
 // @linked docs/specs/2026-12-05-calisthenics-design.md
+import { enterRoute } from './browser-routes.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { observeAudioFiles } from './browser-voice.mjs';
@@ -13,6 +14,7 @@ export async function verifyCalisthenics(browser,url) {
       await page.waitForFunction(() => !!navigator.serviceWorker.controller);
       await context.setOffline(true);
       await page.reload();
+      await enterRoute(page);
       await page.clock.install();
       const settings = page.locator('#settings-panel > summary');
       const change = page.locator('#change-routine');
@@ -70,6 +72,7 @@ export async function verifyCalisthenics(browser,url) {
       assert.equal(await page.locator('#routine-variant').textContent(),'Circuito B');
       assert.notDeepEqual(new Set(await preview()),new Set(a));
       await page.reload();
+      await enterRoute(page);
       await page.getByText('15 min',{exact:true}).tap();
       await settings.tap();
       await page.getByText('Estándar',{exact:true}).tap();
@@ -84,8 +87,10 @@ export async function verifyCalisthenics(browser,url) {
       await page.locator('#plan-prepare').tap();
       assert.equal(await page.locator('#routine-variant').textContent(),'Circuito A · Plan');
       assert.equal(await change.isDisabled(),true);
-      await page.locator('#free-training').tap();
+      await page.locator('#route-back').tap();
+      await page.locator('#plan-prepare').waitFor();
       assert.equal(await page.locator('#routine-variant').textContent(),'Circuito B');
+      await settings.tap();
       await change.tap();
       await page.getByText('30 min',{exact:true}).tap();
       await compareRoutine();

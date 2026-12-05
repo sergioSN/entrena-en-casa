@@ -1,4 +1,5 @@
 // @linked docs/specs/2026-12-05-warmup-stretching-design.md
+import { enterRoute } from './browser-routes.mjs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
@@ -12,6 +13,7 @@ export async function verifyStretching(browser, url) {
       await context.setOffline(true);
       await page.reload();
       await page.clock.install();
+      await enterRoute(page);
       const start = page.locator('#start');
       const summary = page.locator('#phase-summary');
       const stretch = page.getByRole('button',{name:'Estirar',exact:true});
@@ -43,7 +45,7 @@ export async function verifyStretching(browser, url) {
         await inFold(start);
       }
       await shot('inicio-ejercicios');
-      await page.getByRole('button',{name:'Cinta',exact:true}).tap();
+      await enterRoute(page,'treadmill');
       for (const [duration,ramp] of [[30,'5 min'],[15,'5 min'],[5,'2 min']]) {
         await minutes(duration);
         assert.equal(await summary.textContent(), labels(ramp,ramp));
@@ -57,7 +59,7 @@ export async function verifyStretching(browser, url) {
       const durationBox = await durationGroup.locator('.choice').first().boundingBox();
       assert.ok(durationBox.y - paceBox.y - paceBox.height >= 12);
       assert.ok(paceBox.y - (await page.locator('#headline').boundingBox()).y >= 28);
-      for (const selector of ['#mode-exercises','#mode-treadmill','#start','#how-open','#treadmill-options .choice','.minutes .choice']) {
+      for (const selector of ['#route-back','#start','#how-open','#treadmill-options .choice','.minutes .choice']) {
         for (const item of await page.locator(selector).all()) await touchTarget(item);
       }
       const help = page.getByRole('dialog',{name:'Cómo funciona'});
@@ -70,7 +72,7 @@ export async function verifyStretching(browser, url) {
       await inFold(closeHelp);
       await closeHelp.tap();
       await shot('inicio-cinta');
-      await page.getByRole('button',{name:'Ejercicios',exact:true}).tap();
+      await enterRoute(page);
       const settings = page.locator('#settings-panel > summary');
       await settings.tap();
       await page.locator('#voice-enabled').uncheck();
@@ -88,7 +90,7 @@ export async function verifyStretching(browser, url) {
           await page.getByText(item.focus,{exact:true}).tap();
           await settings.tap();
         }
-        if (item.treadmill) await page.getByRole('button',{name:'Cinta',exact:true}).tap();
+        if (item.treadmill) await enterRoute(page,'treadmill');
         await start.tap();
         assert.equal(await page.locator('#phase').textContent(), 'Calentamiento');
         if (item.treadmill) {

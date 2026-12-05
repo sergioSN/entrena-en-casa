@@ -1,5 +1,7 @@
 # Inicio directo y diseño de Entrena en casa
 
+La navegación de Inicio desde v17 se describe en [Inicio por recorridos](2026-12-05-neutral-home-design.md).
+
 Sergio señaló que Inicio tenía demasiada información, y que ni los colores ni
 los iconos le convencían. El diseño deja elegir 5, 15 o 30 minutos y empezar
 sin abrir ningún menú. El resto sigue disponible en filas claras y plegadas.

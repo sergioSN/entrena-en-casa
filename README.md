@@ -4,20 +4,22 @@
 
 Entrena sin pesas durante **5, 15 o 30 minutos**, con calentamiento, descansos y vuelta a la calma. La app funciona en español y no requiere cuenta.
 
+Al abrir, elige **Ejercicios** o **Cinta**. **Volver a elegir** te lleva de nuevo a esa pantalla. Al recargar, los recorridos aparecen sin seleccionar aunque tengas preferencias guardadas.
+
 ## Ejercicios
 
 - Elige **Cuerpo completo**, **Piernas y glúteos** o **Brazos, pecho y abdomen**. **Suave** trabaja de pie, sin saltos ni ejercicios de suelo; **Estándar** añade calistenia como sentadillas, zancadas, flexiones, aperturas y burpees por pasos. Cuerpo completo Estándar termina con **1, 2 o 3 bloques de abdomen**, según la duración.
 - En **Ajustar rutina → Cambiar rutina** alternas **Circuito A** y **Circuito B**. La lista muestra los ejercicios que vas a hacer. **Guardar ajustes** guarda tu rutina habitual. La tabla de flexiones es opcional: úsala solo en suelo firme con los agarres que admite el manual. La app ofrece alternativas sin tabla.
-- El **Plan Coge ritmo en casa** propone seis sesiones, sin calendario. **Preparar sesión del plan** carga la duración y zona de la siguiente sesión, pero no inicia el reloj: pulsa **Empezar** después. Puedes adaptar el nivel. El avance es local y cuenta al terminar con al menos el 80 % del tiempo de ejercicio.
+- El **Plan Coge ritmo en casa** propone seis sesiones, sin calendario. En **Ejercicios → Plan de entrenamiento**, pulsa **Ver próxima sesión** para ver su zona, tiempo y progreso. Puedes adaptar la dificultad para esa sesión y pulsar **Empezar** en el resumen. **Volver a Ejercicios** recupera tu selección de rutina libre. El avance es local y cuenta al terminar con al menos el 80 % del tiempo de ejercicio.
 
 ## Cinta
 
-Elige **Caminar** o **Caminar y trotar**, selecciona la duración y pulsa **Empezar en cinta**. La animación muestra marcha suave, marcha viva o trote suave según el paso. La app solo guía y cronometra: usa los controles de tu máquina para cambiar el ritmo o detenerla. **Cómo funciona** abre una guía breve; no tienes que completarla para entrenar. El historial de cinta registra el tiempo, no distancia ni calorías.
+En **Cinta**, elige **Caminar** o **Caminar y trotar**, selecciona la duración y pulsa **Empezar en cinta**. La animación muestra marcha suave, marcha viva o trote suave según el paso. La app solo guía y cronometra: usa los controles de tu máquina para cambiar el ritmo o detenerla. **Cómo funciona** abre una guía breve; no tienes que completarla para entrenar. El historial de cinta registra el tiempo, no distancia ni calorías.
 
 ## Durante y después de entrenar
 
 - **Pausar** y **Saltar paso** te permiten adaptar la sesión. La app se pausa al pasar a otra pestaña o app. Si completas la vuelta a la calma, **Estirar** muestra una guía opcional adaptada a la sesión. En Cinta, detén la máquina y baja antes de estirar.
-- La **guía por voz** y la **música** vienen activadas por defecto. No suenan hasta que empiezas; puedes apagarlas y la app recuerda tu elección. **Repetir indicación** reproduce el paso actual. La voz en español funciona también sin conexión. Puedes elegir Dance, Trance, Dance 90/2000, EDM o Hard Dance durante el ejercicio; las fases suaves usan instrumental.
+- En **Ajustar rutina**, tanto en Ejercicios como en Cinta, la **guía por voz** y la **música** vienen activadas por defecto. No suenan hasta que empiezas; puedes apagarlas y la app recuerda tu elección. **Repetir indicación** reproduce el paso actual. La voz en español funciona también sin conexión. Puedes elegir Dance, Trance, Dance 90/2000, EDM o Hard Dance durante el ejercicio; las fases suaves usan instrumental.
 - **Mi progreso** muestra el historial y un gráfico de los últimos 7 días. En **Ejercicios → Ajustar rutina** puedes guardar tu peso para estimar kcal o usar **Olvidar peso**. La cifra es una estimación, no una medición. El historial, el peso y los ajustes se quedan en este navegador: no se sincronizan.
 
 ## Instalar, actualizar y compartir
@@ -40,4 +42,4 @@ node tests/browser-smoke.mjs
 node tests/browser-upgrade.mjs
 ```
 
-[Reglas del proyecto](AGENTS.md) · [Diseño](DESIGN.md) · [Calistenia y circuitos](docs/specs/2026-12-05-calisthenics-design.md) · [Plan](docs/specs/2026-12-05-training-plan-design.md) · [Cinta](docs/specs/2026-12-05-treadmill-design.md) · [Silueta de cinta](docs/specs/2026-12-05-treadmill-silhouette-design.md) · [Calentamiento y estiramientos](docs/specs/2026-12-05-warmup-stretching-design.md) · [Música por defecto](docs/specs/2026-12-05-default-music-design.md) · [Voz y procedencia de los clips](voice-audio/README.md) · [Historial y kcal](docs/specs/2026-12-05-workout-history-design.md).
+[Reglas del proyecto](AGENTS.md) · [Diseño](DESIGN.md) · [Recorridos de Inicio](docs/specs/2026-12-05-neutral-home-design.md) · [Prueba de recorridos](tests/browser-routes.mjs) · [Calistenia y circuitos](docs/specs/2026-12-05-calisthenics-design.md) · [Plan](docs/specs/2026-12-05-training-plan-design.md) · [Cinta](docs/specs/2026-12-05-treadmill-design.md) · [Silueta de cinta](docs/specs/2026-12-05-treadmill-silhouette-design.md) · [Calentamiento y estiramientos](docs/specs/2026-12-05-warmup-stretching-design.md) · [Música por defecto](docs/specs/2026-12-05-default-music-design.md) · [Voz y procedencia de los clips](voice-audio/README.md) · [Historial y kcal](docs/specs/2026-12-05-workout-history-design.md).

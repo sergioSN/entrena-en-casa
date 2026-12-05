@@ -169,3 +169,16 @@ dialog::backdrop{background:#172335ac}dialog h2{margin:0 0 6px}
 @media(min-width:530px){.headline-break{display:initial}.minutes .choice{min-height:67px}}
 @media(max-width:350px){.panel{padding:14px}.topbar{min-height:56px}.wordmark img{width:28px;height:28px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+
+/* @linked docs/specs/2026-12-05-neutral-home-design.md */
+#route-picker .routine-modes{margin:20px 0 12px}
+#route-picker .routine-modes button{min-height:64px;font-size:1.125rem}
+#route-form .route-back{margin:0 0 8px}
+#route-form h1{font-size:clamp(1.65rem,7vw,2.35rem)}
+#route-form .choices{margin:10px 0 0}
+#route-form .choices .choice{min-height:46px}
+#route-form .choices legend{margin-bottom:4px}
+#route-level .choice small{font-size:.7rem}
+#route-form #plan-prepared{margin:10px 0 0}
+#route-form .treadmill-options{margin-bottom:14px}

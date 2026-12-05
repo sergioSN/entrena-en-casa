@@ -1,4 +1,5 @@
 // @linked docs/specs/2026-12-05-default-music-design.md
+import { enterRoute } from './browser-routes.mjs';
 import assert from 'node:assert/strict';
 import { observeAudioFiles } from './browser-voice.mjs';
 
@@ -13,7 +14,7 @@ export async function verifyDefaultMusic(browser, url) {
         await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
         await context.setOffline(true);
         await page.reload();
-        const switchMode = name => page.getByRole('button',{name,exact:true}).tap();
+        const switchMode = name => enterRoute(page,name === 'Cinta' ? 'treadmill' : 'exercises');
         const start = page.locator('#start');
         const toggle = page.locator('#session-music');
         const finish = async () => {

@@ -40,49 +40,53 @@
       <p class="caption" id="share-status" role="status"></p>
 
       <section class="start-section" id="choose" aria-labelledby="headline">
-        <div class="routine-modes" role="group" aria-label="Tipo de rutina">
-          <button type="button" class="quiet" id="mode-exercises" aria-pressed="true">Ejercicios</button>
-          <button type="button" class="quiet" id="mode-treadmill" aria-pressed="false">Cinta</button>
+        <div id="route-picker">
+          <h1 id="picker-heading" tabindex="-1">Elige cómo entrenar</h1>
+          <div class="routine-modes" role="group" aria-labelledby="picker-heading">
+            <button type="button" class="quiet" id="mode-exercises">Ejercicios</button>
+            <button type="button" class="quiet" id="mode-treadmill">Cinta</button>
+          </div>
         </div>
-        <h1 id="headline" tabindex="-1"><span id="exercise-heading">¿Cuánto tiempo<br class="headline-break"> tienes?</span><span id="treadmill-heading" hidden>Entrena en cinta</span></h1>
-        <p class="intro" id="exercise-intro">Entrena en casa, sin pesas y a tu ritmo.</p>
+        <div id="route-form" hidden>
+          <button type="button" class="quiet route-back" id="route-back">Volver a elegir</button>
+          <h1 id="headline" tabindex="-1">Ejercicios</h1>
+          <p id="plan-prepared" class="notice" hidden></p>
         <fieldset class="choices levels treadmill-options" id="treadmill-options" hidden>
           <legend>Ritmo</legend>
           <label><input type="radio" name="treadmill-mode" value="walk" checked><span class="choice"><b>Caminar</b></span></label>
           <label><input type="radio" name="treadmill-mode" value="intervals"><span class="choice"><b>Caminar y trotar</b></span></label>
         </fieldset>
-        <fieldset class="choices minutes">
+        <fieldset class="choices focuses" id="route-focus">
+          <legend>Zona</legend>
+          <label><input type="radio" name="focus" value="full" checked><span class="choice"><b>Cuerpo completo</b></span></label>
+          <label><input type="radio" name="focus" value="legs"><span class="choice"><b>Piernas y glúteos</b></span></label>
+          <label><input type="radio" name="focus" value="upper"><span class="choice"><b>Brazos, pecho y abdomen</b></span></label>
+        </fieldset>
+        <fieldset class="choices levels" id="route-level">
+          <legend>Dificultad</legend>
+          <label><input type="radio" name="level" value="gentle" checked><span class="choice"><b>Suave</b><small>De pie y sin saltos</small></span></label>
+          <label><input type="radio" name="level" value="standard"><span class="choice"><b>Estándar</b><small>Fuerza y ritmo · saltos opcionales</small></span></label>
+        </fieldset>
+        <fieldset class="choices minutes" id="route-duration">
           <legend>Duración</legend>
           <label><input type="radio" name="minutes" value="5" checked><span class="choice"><strong>5<span> min</span></strong></span></label>
           <label><input type="radio" name="minutes" value="15"><span class="choice"><strong>15<span> min</span></strong></span></label>
           <label><input type="radio" name="minutes" value="30"><span class="choice"><strong>30<span> min</span></strong></span></label>
         </fieldset>
         <p class="caption" id="phase-summary"></p>
-        <p id="plan-prepared" class="notice" role="status" hidden></p>
         <button type="button" class="primary" id="start">Empezar 5 min <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
         <p class="selection" id="selection-summary">Cuerpo completo · Suave</p>
         <p id="treadmill-guide" class="caption" hidden>La app te guía, pero no controla la cinta.</p>
+        </div>
         <button type="button" class="quiet" id="how-open" aria-haspopup="dialog">Cómo funciona</button>
       </section>
       <section class="home-menu" aria-label="Más opciones">
-      <details class="disclosure" id="settings-panel">
+      <details class="disclosure" id="settings-panel" hidden>
         <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2M11 4v4m-4 2v4m7 2v4"/></svg><span>Ajustar rutina</span></summary>
         <div class="disclosure-body">
         <button type="button" class="quiet" id="save-settings">Guardar ajustes</button>
         <p class="caption voice-status" id="settings-status" role="status"></p>
-        <div class="section-title second"><h3>Zona</h3></div>
-        <fieldset class="choices focuses">
-          <legend class="sr-only">Zona</legend>
-          <label><input type="radio" name="focus" value="full" checked><span class="choice"><b>Cuerpo completo</b></span></label>
-          <label><input type="radio" name="focus" value="legs"><span class="choice"><b>Piernas y glúteos</b></span></label>
-          <label><input type="radio" name="focus" value="upper"><span class="choice"><b>Brazos, pecho y abdomen</b></span></label>
-        </fieldset>
-        <div class="section-title second"><h3>Nivel</h3></div>
-        <fieldset class="choices levels">
-          <legend class="sr-only">Nivel</legend>
-          <label><input type="radio" name="level" value="gentle" checked><span class="choice"><b>Suave</b><small>De pie y sin saltos</small></span></label>
-          <label><input type="radio" name="level" value="standard"><span class="choice"><b>Estándar</b><small>Fuerza y ritmo · saltos opcionales</small></span></label>
-        </fieldset>
+        <div id="exercise-settings">
         <div class="board-row">
           <label class="board-toggle"><input type="checkbox" id="board" aria-describedby="board-help" disabled><span><b>Usar tabla de flexiones</b><small id="board-help">Opcional · elige Estándar para usarla</small></span></label>
         </div>
@@ -140,6 +144,7 @@
           <svg viewBox="0 0 248 166" aria-hidden="true"></svg>
           <figcaption></figcaption>
         </figure>
+        </div>
         <div class="board-row media-setting">
           <label class="board-toggle"><input type="checkbox" id="music" checked aria-describedby="music-help"><span><b>Música de fondo</b><small id="music-help">Instrumental suave en calentamiento, descanso y vuelta a la calma</small></span></label>
           <label class="music-style" for="music-style">
@@ -158,6 +163,7 @@
           <button type="button" class="quiet" id="try-voice">Probar voz</button>
           <p class="caption voice-status" id="voice-setup-status" role="status"></p>
         </div>
+        <div id="circuit-settings">
           <div class="board-row">
             <button type="button" class="quiet" id="change-routine" aria-describedby="routine-variant">Cambiar rutina</button>
             <span id="routine-variant" role="status">Circuito A</span>
@@ -167,17 +173,17 @@
             <ol id="preview"></ol>
           </details>
         </div>
+        </div>
       </details>
-      <details class="disclosure" id="plan-panel">
+      <details class="disclosure" id="plan-panel" hidden>
         <summary><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12M4 5h.01M4 12h.01M4 19h.01"/></svg><span>Plan de entrenamiento</span></summary>
         <div class="disclosure-body">
         <h3 id="plan-title">Coge ritmo en casa</h3>
         <p>6 sesiones de 5 a 15 minutos. Hazlas a tu ritmo, dejando días de descanso entre ellas.</p>
         <progress id="plan-progress" value="0" max="6" aria-label="Sesiones del plan completadas"></progress>
         <p id="plan-summary" role="status"></p>
-        <button type="button" class="quiet" id="plan-prepare">Preparar sesión del plan</button>
+        <button type="button" class="quiet" id="plan-prepare">Ver próxima sesión</button>
         <button type="button" class="quiet" id="plan-restart" hidden>Volver a hacer el plan</button>
-        <a class="quiet" id="free-training" href="#headline">Ir a rutina libre</a>
         <details class="plan-details">
           <summary>Ver las 6 sesiones</summary>
           <ol id="plan-sessions"></ol>
@@ -315,6 +321,6 @@
       <path class="demo-guide"/>
     </svg>
   </template>
-  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 16</small></footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 17</small></footer>
 </body>
 </html>

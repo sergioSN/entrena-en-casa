@@ -1,10 +1,10 @@
 # Rutinas de cinta
 
-Sergio quiere una guía de cinta para su pareja en el mismo Entrena en casa. Inicio tiene dos entradas al mismo nivel, Ejercicios y Cinta. Ejercicios está seleccionado al abrir. El recorrido activo comparte el único selector de minutos y el botón Empezar. «Caminar» y 5 minutos son los valores iniciales. Quien entrena controla la máquina según su manual. La app aporta tiempos, indicaciones y audio.
+Sergio quiere una guía de cinta para su pareja en el mismo Entrena en casa. Inicio tiene dos entradas al mismo nivel, Ejercicios y Cinta. Desde v17, Inicio queda sin selección al abrir. [Navegación actual](2026-12-05-neutral-home-design.md). El recorrido activo comparte el único selector de minutos y el botón Empezar. «Caminar» y 5 minutos son los valores iniciales. Quien entrena controla la máquina según su manual. La app aporta tiempos, indicaciones y audio.
 
 | ID | Criterio | Evidencia |
 | --- | --- | --- |
-| CIN-1 | Inicio muestra Cinta y el botón habitual en el primer pantallazo. Los dos botones usan aria-pressed y funcionan por teclado. Zona, nivel, tabla y plan solo aparecen en Ejercicios. | Chromium a 320 × 640 y 390 × 844 |
+| CIN-1 | Inicio muestra ambos accesos en el primer pantallazo. Los dos funcionan por teclado. Empezar queda a la vista al entrar en cada recorrido. Zona, nivel, tabla y plan solo aparecen en Ejercicios. | Chromium a 320 × 640 y 390 × 844 |
 | CIN-2 | Seis secuencias exactas de 300/900/1800 segundos. A ambos extremos, marcha suave de 2 minutos para 5 o 5 minutos para 15/30. Trote opcional y recuperación caminando. | `treadmill.mjs` y pruebas Node |
 | CIN-3 | Sesión independiente sin animación, con fase y siguiente visibles. Pausar u ocultar detiene el reloj. Audio local por fase, repetición opcional, cancelación y misma atenuación musical. | Humo con Web Audio nativo y conexión desactivada |
 | CIN-4 | Cinta no cambia selección, preferencias ni plan. El historial v1 conserva entradas existentes y añade `activity: "treadmill"` solo para cinta, con `kcal: null` y tiempo real del reloj. | Node y Chromium, salida y fin |

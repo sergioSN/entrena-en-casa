@@ -1,4 +1,5 @@
 // @linked docs/specs/2026-12-05-saved-settings-voice-design.md
+import { enterRoute } from './browser-routes.mjs';
 import assert from 'node:assert/strict';
 
 export async function observeAudioFiles(page) {
@@ -77,6 +78,7 @@ export async function verifyVoice(browser,url) {
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
       await context.setOffline(true);
       await page.reload();
+      await enterRoute(page);
       await page.clock.install();
       const settings = page.locator('#settings-panel > summary');
       const enabled = page.locator('#voice-enabled');
@@ -122,6 +124,7 @@ export async function verifyVoice(browser,url) {
       await settings.tap();
       await enabled.uncheck();
       await page.reload();
+      await enterRoute(page);
       assert.equal(await enabled.isChecked(),false);
       assert.equal((await state()).voices.length,0);
       await settings.tap();

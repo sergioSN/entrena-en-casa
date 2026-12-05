@@ -22,7 +22,8 @@ const setup = $('setup'), session = $('session'), finished = $('finished');
 const board = $('board'), dialog = $('exit-dialog');
 const phaseNames = {warm: 'Calentamiento', work: 'Ejercicio', rest: 'Descanso', cool: 'Vuelta a la calma'};
 let steps = [], minutes = 5, clock, interval, lastIndex = -1;
-let treadmillMode = false, treadmillMinutes = 5;
+// @linked docs/specs/2026-12-05-neutral-home-design.md
+let route = 'picker', treadmillMode = false, treadmillMinutes = 5;
 let interrupted = false, resumeAfterDialog = false, deferredInstall;
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let motionOverride, audioRequest = 0, requestedTrack, workout, historyLimit = 12;
@@ -59,7 +60,7 @@ let updateReady = false;
 function syncWelcome() {
   $('share-app').hidden = setup.hidden;
   $('update-notice').hidden = !updateReady || !session.hidden;
-  previewDemo.setPlaying(!treadmillMode && !document.hidden && !setup.hidden && $('settings-panel').open && !$('preview-demo').hidden);
+  previewDemo.setPlaying((route === 'exercises' || route === 'plan') && !document.hidden && !setup.hidden && $('settings-panel').open && !$('preview-demo').hidden);
 }
 $('settings-panel').addEventListener('toggle', syncWelcome);
 $('preview-motion-toggle').addEventListener('click', () => {
@@ -161,6 +162,7 @@ const initialSettings = loadSettings(storage);
 let variant = initialSettings.variant ?? 'a';
 let musicExplicit = initialSettings.musicExplicit === true;
 selectRoutine(initialSettings);
+minutes = initialSettings.minutes;
 document.querySelector(`input[name=level][value="${initialSettings.level}"]`).checked = true;
 board.checked = initialSettings.board;
 $('music').checked = initialSettings.music;
@@ -168,11 +170,11 @@ $('music-style').value = initialSettings.style;
 voiceEnabled.checked = initialSettings.voice;
 
 $('save-settings').addEventListener('click', () => {
-  const habit = habitualBeforePlan ?? {minutes, focus:selected('focus'), board:board.checked};
+  const habit = habitualBeforePlan ?? {minutes, focus:selected('focus'), level:selected('level'), board:board.checked};
   const saved = saveSettings(storage, {
-    minutes:habit.minutes, focus:habit.focus, level:selected('level'), music:$('music').checked,
+    minutes:habit.minutes, focus:habit.focus, level:habit.level, music:$('music').checked,
     style:$('music-style').value, voice:voiceEnabled.checked, musicExplicit, variant,
-    board:board.disabled && habitualBeforePlan ? habit.board : board.checked,
+    board:habit.board,
   });
   $('settings-status').textContent = saved
     ? habitualBeforePlan ? 'Ajustes guardados. La sesión del plan no sustituye tu rutina habitual.' : 'Ajustes guardados en este navegador.'
@@ -202,6 +204,8 @@ voiceEnabled.addEventListener('change', () => {
 function restoreHabitual() {
   if (habitualBeforePlan) {
     selectRoutine(habitualBeforePlan);
+    minutes = habitualBeforePlan.minutes;
+    document.querySelector(`input[name=level][value="${habitualBeforePlan.level}"]`).checked = true;
     board.checked = habitualBeforePlan.board;
     habitualBeforePlan = undefined;
   }
@@ -227,24 +231,7 @@ function renderPlan(message = '') {
   }));
 }
 
-$('free-training').addEventListener('click', event => {
-  event.preventDefault();
-  restoreHabitual();
-  updateSelection();
-  $('headline').focus({preventScroll:true});
-  $('choose').scrollIntoView({block:'start',behavior:'instant'});
-});
-$('plan-prepare').addEventListener('click', () => {
-  const index = getProgress(storage);
-  const next = PLAN[index];
-  if (!next) return;
-  habitualBeforePlan ??= {minutes, focus:selected('focus'), board:board.checked};
-  selectRoutine(next);
-  preparedPlan = {index, ...next};
-  updateSelection();
-  $('headline').focus({preventScroll:true});
-  $('choose').scrollIntoView({block:'start',behavior:'instant'});
-});
+$('plan-prepare').addEventListener('click', () => openRoute('plan'));
 $('plan-restart').addEventListener('click', () => {
   const restarted = restartPlan(storage);
   renderPlan(restarted ? 'Plan reiniciado. El historial sigue guardado.' : 'No se pudo reiniciar el plan en este navegador.');
@@ -368,21 +355,66 @@ function recordWorkout(ended = false) {
   return feedback;
 }
 
-function setMode(treadmill) {
-  treadmillMode = treadmill;
-  $('mode-exercises').setAttribute('aria-pressed', !treadmill);
-  $('mode-treadmill').setAttribute('aria-pressed', treadmill);
-  for (const id of ['exercise-heading','exercise-intro','selection-summary','settings-panel','plan-panel']) {
-    $(id).hidden = treadmill;
+function presentRoute(next, moveFocus = true) {
+  const previous = route;
+  if (route === 'plan' && next !== 'plan') restoreHabitual();
+  if (next === 'plan' && !preparedPlan) {
+    const index = getProgress(storage);
+    const entry = PLAN[index];
+    if (entry) {
+      habitualBeforePlan = {minutes, focus:selected('focus'), level:selected('level'), board:board.checked};
+      preparedPlan = {index,...entry};
+      selectRoutine(entry);
+    } else next = 'exercises';
   }
-  for (const id of ['treadmill-heading','treadmill-options','treadmill-guide','how-treadmill']) $(id).hidden = !treadmill;
-  selectMinutes(treadmill ? treadmillMinutes : minutes);
-  updateSelection();
+  route = next;
+  treadmillMode = route === 'treadmill';
+  const picker = route === 'picker', plan = route === 'plan';
+  $('route-picker').hidden = !picker;
+  $('route-form').hidden = picker;
+  $('choose').setAttribute('aria-labelledby', picker ? 'picker-heading' : 'headline');
+  $('headline').textContent = treadmillMode ? 'Cinta' : plan ? 'Próxima sesión del plan' : 'Ejercicios';
+  $('route-back').textContent = plan ? 'Volver a Ejercicios' : 'Volver a elegir';
+  $('route-focus').hidden = treadmillMode || plan;
+  $('route-level').hidden = treadmillMode;
+  $('route-duration').hidden = plan;
+  $('settings-panel').hidden = picker;
+  if (previous !== route) $('settings-panel').open = false;
+  $('plan-panel').hidden = route !== 'exercises';
+  for (const id of ['exercise-settings','circuit-settings','save-settings']) $(id).hidden = treadmillMode;
+  for (const id of ['treadmill-options','treadmill-guide','how-treadmill']) $(id).hidden = !treadmillMode;
+
+  if (!picker) {
+    selectMinutes(treadmillMode ? treadmillMinutes : plan ? preparedPlan.minutes : minutes);
+    updateSelection();
+  }
+  if (moveFocus) {
+    const target = picker
+      ? $(previous === 'treadmill' ? 'mode-treadmill' : 'mode-exercises')
+      : previous === 'plan' && !$('plan-prepare').hidden ? $('plan-prepare') : $('headline');
+    target.focus({preventScroll:true});
+    if (target === $('plan-prepare')) target.scrollIntoView({block:'nearest'});
+    else scrollTo(0,0);
+  }
   syncWelcome();
 }
 
-$('mode-exercises').addEventListener('click', () => setMode(false));
-$('mode-treadmill').addEventListener('click', () => setMode(true));
+// Route entries stay within the document. A fresh load always starts at the picker.
+const routeVisit = performance.timeOrigin;
+function openRoute(next) {
+  history.pushState({...history.state, workoutRoute:next, routeVisit}, '');
+  presentRoute(next);
+}
+history.replaceState({...history.state, workoutRoute:'picker', routeVisit}, '');
+function routeFromHistory(state) {
+  return state?.routeVisit === routeVisit ? state.workoutRoute : 'picker';
+}
+window.addEventListener('popstate', event => {
+  if (!setup.hidden) presentRoute(routeFromHistory(event.state));
+});
+$('route-back').addEventListener('click', () => history.back());
+$('mode-exercises').addEventListener('click', () => openRoute('exercises'));
+$('mode-treadmill').addEventListener('click', () => openRoute('treadmill'));
 $('how-open').addEventListener('click', () => $('how-dialog').showModal());
 
 function showPhaseSummary(routine) {
@@ -424,17 +456,16 @@ function updateSelection() {
     $('plan-prepared').hidden = true;
     $('start').firstChild.nodeValue = `Empezar en cinta · ${duration} min `;
     const mode = selected('treadmill-mode');
+    $('selection-summary').textContent = mode === 'walk' ? 'Caminar' : 'Caminar y trotar';
     showPhaseSummary(buildTreadmill(duration, mode));
     return;
   }
   minutes = duration;
   const level = selected('level'), focus = selected('focus');
-  if (preparedPlan && (preparedPlan.minutes !== minutes || preparedPlan.focus !== focus)) {
-    preparedPlan = null;
-    habitualBeforePlan = undefined;
-  }
   $('plan-prepared').hidden = !preparedPlan;
-  $('plan-prepared').textContent = preparedPlan ? `Sesión ${preparedPlan.index + 1} del plan preparada. Puedes adaptar el nivel.` : '';
+  $('plan-prepared').textContent = preparedPlan
+    ? `Sesión ${preparedPlan.index + 1} de ${PLAN.length} · ${preparedPlan.index} completadas · ${FOCUSES[focus]} · ${minutes} min`
+    : '';
   board.disabled = level === 'gentle' || focus === 'legs';
   if (board.disabled) board.checked = false;
   $('board-help').textContent = focus === 'legs' ? 'Esta rutina no incluye flexiones' : board.disabled
@@ -458,8 +489,13 @@ function updateSelection() {
 function show(view, heading) {
   for (const pane of [setup, session, finished]) pane.hidden = pane !== view;
   if (view === setup) {
-    if (!treadmillMode) restoreHabitual();
-    updateSelection();
+    const backRoute = routeFromHistory(history.state);
+    if (route === 'plan' && backRoute === 'plan') {
+      presentRoute('exercises', false);
+      history.back();
+    } else if (backRoute !== route) presentRoute(backRoute, false);
+    else updateSelection();
+    if (route === 'picker') heading = $('picker-heading');
   }
   syncWelcome();
   heading.focus();
@@ -582,8 +618,6 @@ $('start').addEventListener('click', () => {
     return;
   }
   const plan = preparedPlan;
-  preparedPlan = null;
-  $('plan-prepared').hidden = true;
   const targetWork = steps.filter(step => step.kind === 'work').reduce((n, step) => n + step.seconds, 0);
   launchWorkout(steps, minutes, {level:selected('level'), focus:selected('focus'), weight:weightInput.value, plan, targetWork});
 });
@@ -673,7 +707,7 @@ function setNetworkState() { $('offline-state').hidden = navigator.onLine; }
 window.addEventListener('online', setNetworkState);
 window.addEventListener('offline', setNetworkState);
 setNetworkState();
-updateSelection();
+presentRoute('picker', false);
 
 if ('serviceWorker' in navigator) {
   let hadController = Boolean(navigator.serviceWorker.controller);
