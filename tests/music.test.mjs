@@ -15,7 +15,8 @@ function fixture() {
     suspend() { this.state = 'suspended'; return Promise.resolve(); }
     createBuffer(_channels, frames, rate) {
       this.samples = new Float32Array(frames);
-      return { duration: frames / rate, getChannelData: () => this.samples };
+      const samples = this.samples;
+      return { duration: frames / rate, getChannelData: () => samples };
     }
     createBufferSource() {
       const source = {
@@ -89,4 +90,35 @@ test('play queues resume after a just-requested suspend', async () => {
   assert.equal(await f.music.play(), true);
   assert.equal(f.context.state, 'running');
   assert.equal(f.sources.length, 2);
+});
+
+test('phase tracks differ and reuse their buffers without overlapping sources', async () => {
+  const f = fixture();
+  for (const track of ['calm', 'dance', 'trance', 'retro', 'edm']) {
+    assert.equal(await f.music.play(track), true);
+    assert.equal(f.sources.filter(source => source.connected).length, 1);
+  }
+  const buffers = f.sources.map(source => source.buffer);
+  assert.equal(new Set(buffers.map(buffer => buffer.duration)).size, 5);
+  const peak = buffer => buffer.getChannelData(0).reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
+  for (const buffer of buffers.slice(1)) assert.ok(peak(buffer) > peak(buffers[0]));
+  await f.music.play('calm');
+  assert.equal(f.sources.at(-1).buffer, buffers[0]);
+  f.music.stop();
+  await f.music.play('calm');
+  assert.notEqual(f.sources.at(-1).buffer, buffers[0]);
+});
+
+test('only the newest phase starts after rapid requests with pending audio', async () => {
+  const f = fixture();
+  await f.music.play('calm');
+  const pending = [];
+  f.context.resume = () => new Promise(resolve => pending.push(resolve));
+  const work = f.music.play('trance');
+  const rest = f.music.play('calm');
+  const workAgain = f.music.play('edm');
+  pending.forEach(resolve => resolve());
+  assert.deepEqual(await Promise.all([work, rest, workAgain]), [false, false, true]);
+  assert.equal(f.sources.length, 2);
+  assert.equal(f.sources.filter(source => source.connected).length, 1);
 });

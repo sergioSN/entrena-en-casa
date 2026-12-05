@@ -17,7 +17,7 @@ const phaseNames = {warm: 'Calentamiento', work: 'Ejercicio', rest: 'Descanso', 
 let steps = [], minutes = 5, clock, interval, lastIndex = -1;
 let interrupted = false, resumeAfterDialog = false, deferredInstall;
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-let motionOverride, audioRequest = 0, workout, historyLimit = 12;
+let motionOverride, audioRequest = 0, requestedTrack, workout, historyLimit = 12;
 const demo = createDemo($('exercise-demo').querySelector('svg'));
 const music = createMusic();
 // @linked docs/specs/2026-12-05-workout-update-design.md
@@ -42,6 +42,71 @@ $('update-app').addEventListener('click', () => {
 });
 let storage;
 try { storage = window.localStorage; } catch { /* Private or restricted storage. */ }
+
+// @linked docs/specs/2026-12-05-weight-and-music-design.md
+const weightInput = $('weight');
+const rememberWeight = $('remember-weight');
+const forgetWeight = $('forget-weight');
+const weightKey = 'entrena-en-casa:weight:v1';
+
+function restoreWeight() {
+  let preference;
+  try { preference = JSON.parse(storage?.getItem(weightKey) ?? 'null'); } catch { /* Optional preference. */ }
+  const kg = preference?.kg;
+  const valid = Number.isFinite(kg) && kg >= 1 && kg <= 500;
+  rememberWeight.checked = valid || kg === null;
+  forgetWeight.hidden = !rememberWeight.checked;
+  weightInput.value = valid ? kg : '';
+}
+
+function saveWeightPreference() {
+  const remembering = rememberWeight.checked;
+  forgetWeight.hidden = !remembering;
+  $('weight-status').textContent = '';
+  try {
+    if (!remembering) storage.removeItem(weightKey);
+    else if (weightInput.validity.valid) {
+      const kg = weightInput.value === '' ? null : weightInput.valueAsNumber;
+      storage.setItem(weightKey, JSON.stringify({kg}));
+    }
+    return true;
+  } catch {
+    $('weight-status').textContent = remembering
+      ? 'No se pudo guardar el peso en este navegador.'
+      : 'No se pudo borrar el peso guardado en este navegador.';
+    return false;
+  }
+}
+
+restoreWeight();
+rememberWeight.addEventListener('change', () => {
+  if (rememberWeight.checked && !weightInput.validity.valid) {
+    rememberWeight.checked = false;
+    weightInput.reportValidity();
+    return;
+  }
+  if (!saveWeightPreference()) {
+    rememberWeight.checked = !rememberWeight.checked;
+    forgetWeight.hidden = !rememberWeight.checked;
+  }
+});
+weightInput.addEventListener('input', () => {
+  if (rememberWeight.checked) saveWeightPreference();
+});
+forgetWeight.addEventListener('click', () => {
+  rememberWeight.checked = false;
+  if (saveWeightPreference()) {
+    weightInput.value = '';
+    weightInput.focus();
+    $('weight-status').textContent = 'Peso olvidado.';
+  } else {
+    rememberWeight.checked = true;
+    forgetWeight.hidden = false;
+  }
+});
+window.addEventListener('storage', event => {
+  if (event.key === weightKey || event.key === null) restoreWeight();
+});
 
 let preparedPlan = null;
 const selected = name => document.querySelector(`input[name=${name}]:checked`).value;
@@ -98,6 +163,7 @@ function updateMotion() {
 
 function quietMusic(reset = false) {
   audioRequest++;
+  requestedTrack = undefined;
   if (reset) music.stop();
   else music.pause();
   $('music-status').textContent = '';
@@ -105,10 +171,14 @@ function quietMusic(reset = false) {
 
 async function startMusic() {
   if (!$('session-music').checked || clock?.status !== 'running' || document.hidden) return;
+  const track = steps[clock.index].kind === 'work' ? workout.musicStyle : 'calm';
+  if (track === requestedTrack) return;
+  requestedTrack = track;
   const request = ++audioRequest;
   $('music-status').textContent = '';
-  const playing = await music.play();
+  const playing = await music.play(track);
   if (request === audioRequest && !playing) {
+    quietMusic();
     $('session-music').checked = $('music').checked = false;
     $('music-status').textContent = 'No se pudo reproducir la música. Puedes seguir entrenando sin ella.';
   }
@@ -175,7 +245,7 @@ function recordWorkout(ended = false) {
   if (!workout) return;
   const {level, weight, plan, targetWork} = workout;
   workout = null;
-  $('weight').value = '';
+  if (!rememberWeight.checked) weightInput.value = '';
   const secondsByKind = clock.elapsedByKind();
   const elapsed = Math.floor(Object.values(secondsByKind).reduce((sum, value) => sum + value, 0));
   const result = $('workout-result');
@@ -259,6 +329,7 @@ function render(value) {
     $('announcement').textContent = `${phaseNames[step.kind]}: ${step.title}`;
   }
   updateMotion();
+  void startMusic();
 }
 
 function stopTicker() {
@@ -278,13 +349,12 @@ function pauseClock(fromHidden = false) {
 
 document.querySelectorAll('input[name=minutes], input[name=level], input[name=focus], #board, #music').forEach(el => el.addEventListener('change', updateSelection));
 $('start').addEventListener('click', () => {
-  const weight = $('weight');
-  if (weight.value !== '' && !weight.validity.valid) {
+  if (!weightInput.validity.valid) {
     $('settings-panel').open = true;
-    weight.reportValidity();
+    weightInput.reportValidity();
     return;
   }
-  workout = {level:selected('level'), weight:weight.value, plan:preparedPlan,
+  workout = {level:selected('level'), weight:weightInput.value, plan:preparedPlan, musicStyle:$('music-style').value,
     targetWork:steps.filter(step => step.kind === 'work').reduce((n, step) => n + step.seconds, 0)};
   preparedPlan = null;
   $('plan-prepared').hidden = true;
@@ -297,7 +367,6 @@ $('start').addEventListener('click', () => {
   $('progress').max = minutes * 60;
   render(clock.start());
   show(session, $('exercise'));
-  void startMusic();
   startTicker();
 });
 $('pause').addEventListener('click', () => {
@@ -305,7 +374,6 @@ $('pause').addEventListener('click', () => {
   else {
     interrupted = false;
     render(clock.start());
-    void startMusic();
     startTicker();
   }
 });
@@ -329,7 +397,6 @@ dialog.addEventListener('close', () => {
     show(setup, $('headline'));
   } else if (resumeAfterDialog) {
     render(clock.start());
-    void startMusic();
     startTicker();
   }
 });
@@ -396,6 +463,39 @@ if ('serviceWorker' in navigator) {
     .then(() => { $('cache-state').textContent = 'Recursos guardados. Puedes abrir esta versión sin red en este mismo navegador.'; })
     .catch(() => { $('cache-state').textContent = 'No se pudo preparar el acceso sin red en este navegador.'; });
 }
+// @linked docs/specs/2026-12-05-weight-and-music-design.md
+const appUrl = 'https://sergiosn.github.io/entrena-en-casa/';
+let sharing = false;
+$('share-app').addEventListener('click', async () => {
+  if (sharing) return;
+  sharing = true;
+  const status = $('share-status'), fallback = $('share-fallback');
+  status.textContent = '';
+  fallback.hidden = true;
+  try {
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({title:'Entrena en casa', url:appUrl});
+        return;
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(appUrl);
+      status.textContent = 'Enlace copiado.';
+    } catch {
+      const link = $('share-url');
+      link.value = appUrl;
+      fallback.hidden = false;
+      link.focus();
+      link.select();
+      status.textContent = 'Mantén pulsado el enlace o usa el teclado para copiarlo.';
+    }
+  } finally {
+    sharing = false;
+  }
+});
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstall = event;

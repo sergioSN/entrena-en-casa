@@ -19,3 +19,7 @@
 ## Inicio directo
 
 [Aceptación UX-1 a UX-4](docs/specs/2026-12-05-home-ux-design.md). Plan, progreso y ayuda se abren cuando hacen falta.
+
+## Peso, música por fases y enlace para compartir
+
+El peso puede recordarse solo en este navegador y olvidarse desde «Ajustar rutina». La música empieza desactivada. Al habilitarla, el estilo de ejercicio se alterna con un fondo suave en las demás fases. «Compartir app» está en «Ayuda e instalación» y ofrece el enlace canónico mediante el diálogo del dispositivo o el portapapeles. [Diseño y criterios](docs/specs/2026-12-05-weight-and-music-design.md)

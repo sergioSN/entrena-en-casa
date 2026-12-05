@@ -38,13 +38,19 @@ try {
     window.testAudio = [];
     const Native = window.AudioContext;
     window.AudioContext = class extends Native {
-      constructor() { super(); window.testAudio.push({context:this, sources:0, nonSilent:false, stopped:0}); }
+      constructor() {
+        if (window.noAudioOutput) throw new DOMException('Simulated unavailable output', 'NotSupportedError');
+        super();
+        window.testAudio.push({context:this, sources:0, nonSilent:false, stopped:0, buffers:[], maxActive:0});
+      }
       createBufferSource() {
         const source = super.createBufferSource();
         const test = window.testAudio.find(row => row.context === this);
         const start = source.start.bind(source), stop = source.stop.bind(source);
         source.start = (...args) => {
           test.sources++;
+          test.buffers.push(source.buffer);
+          test.maxActive = Math.max(test.maxActive, test.sources - test.stopped);
           test.nonSilent = source.buffer.getChannelData(0).some(sample => Math.abs(sample) > .05);
           return start(...args);
         };
@@ -53,7 +59,7 @@ try {
       }
     };
   });
-  await page.goto(url);
+  await page.goto(url + '?test=local#ayuda');
   assert.equal(await page.title(), 'Entrena en casa');
   assert.equal(await page.locator('#update-app').isVisible(), false);
   // UX-1/2: the first screen is ready to train, with optional content collapsed.
@@ -65,6 +71,47 @@ try {
     assert.equal(await page.locator('#plan-panel').getAttribute('open'), null);
     assert.equal(await page.locator('#history-panel').getAttribute('open'), null);
   }
+  // SHARE-1: no external share target or real clipboard is used.
+  const share = page.getByRole('button', {name:'Compartir app'});
+  const shareStatus = page.locator('#share-status');
+  const shareUrl = 'https://sergiosn.github.io/entrena-en-casa/';
+  assert.equal(await share.isVisible(), false);
+  await page.locator('#help-panel > summary').click();
+  await page.evaluate(() => {
+    window.shareCalls = [];
+    window.clipboardCalls = [];
+    Object.defineProperty(navigator, 'share', {configurable:true, value: async data => {
+      window.shareCalls.push(data);
+      if (window.shareError) throw new DOMException('Simulated', window.shareError);
+    }});
+    Object.defineProperty(navigator, 'clipboard', {configurable:true, value:{
+      async writeText(text) {
+        window.clipboardCalls.push(text);
+        if (window.copyError) throw new Error('Simulated clipboard failure');
+      }
+    }});
+  });
+  await share.tap({timeout:2000});
+  assert.deepEqual(await page.evaluate(() => window.shareCalls), [{title:'Entrena en casa', url:shareUrl}]);
+  await page.evaluate(() => { window.shareError = 'AbortError'; });
+  await share.click();
+  assert.equal(await shareStatus.textContent(), '');
+  assert.deepEqual(await page.evaluate(() => window.clipboardCalls), []);
+  await page.evaluate(() => { window.shareError = 'NotAllowedError'; });
+  await share.click();
+  assert.deepEqual(await page.evaluate(() => window.clipboardCalls), [shareUrl]);
+  assert.match(await shareStatus.textContent(), /copiado/);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', {value:undefined});
+    window.copyError = true;
+  });
+  await share.click();
+  const manualLink = page.getByRole('textbox', {name:'Enlace de la app'});
+  assert.equal(await manualLink.isVisible(), true);
+  assert.equal(await manualLink.inputValue(), shareUrl);
+  assert.equal(await manualLink.evaluate(el => el.selectionEnd - el.selectionStart), shareUrl.length);
+  assert.deepEqual(await page.evaluate(() => window.clipboardCalls), [shareUrl, shareUrl]);
+  await page.locator('#help-panel > summary').click();
   assert.equal(await page.locator('#music').isVisible(), false);
   await page.locator('#settings-panel > summary').click();
   assert.equal(await page.locator('#music').isVisible(), true);
@@ -122,7 +169,8 @@ try {
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.locator('#settings-panel > summary').click();
-  await page.locator('#weight').fill('70');
+  await page.locator('#weight').fill('70.5');
+  await page.getByRole('checkbox', {name:'Recordar mi peso en este navegador'}).check({timeout:2000});
   assert.equal(await page.locator('#music').isChecked(), false);
   await page.getByRole('button', {name:'Empezar 5 min'}).click();
   assert.equal(await page.locator('#exercise').textContent(), 'Calienta poco a poco');
@@ -150,8 +198,19 @@ try {
   const entries = await page.evaluate(() => JSON.parse(localStorage.getItem('entrena-en-casa:history:v1')));
   assert.deepEqual(Object.keys(entries[0]).sort(), ['date','kcal','seconds']);
   assert.ok(entries[0].seconds >= 1 && entries[0].seconds < 10 && Number.isInteger(entries[0].kcal));
-  assert.equal(await page.locator('#weight').inputValue(), '');
+  assert.equal(await page.locator('#weight').inputValue(), '70.5');
+  await page.locator('#weight').fill('71.25');
+  await page.locator('#weight').fill('501');
   await page.reload();
+  await page.locator('#settings-panel > summary').click();
+  assert.equal(await page.locator('#weight').inputValue(), '71.25');
+  assert.equal(await page.getByRole('checkbox', {name:'Recordar mi peso en este navegador'}).isChecked(), true);
+  await page.getByRole('button', {name:'Olvidar peso'}).click();
+  assert.equal(await page.locator('#weight').inputValue(), '');
+  assert.equal(await page.getByRole('checkbox', {name:'Recordar mi peso en este navegador'}).isChecked(), false);
+  await page.locator('#weight').fill('65');
+  await page.reload();
+  assert.equal(await page.locator('#weight').inputValue(), '');
   await page.locator('#history-panel summary').click();
   assert.equal(await page.locator('#history-list li').count(), previous + 1);
   await page.getByRole('button', {name:'Borrar historial',exact:true}).click();
@@ -191,13 +250,90 @@ try {
   await page.reload();
   assert.match(await page.locator('#plan-summary').textContent(),/1 de 6.*Piernas y glúteos/);
   assert.equal(await page.locator('#plan-progress').evaluate(el=>el.value),1);
+  // AUDIO-1/2: accelerated routine time leaves the native audio clock untouched.
+  await page.locator('#settings-panel > summary').click();
+  await page.locator('#music-style').selectOption('trance');
+  await page.locator('#music').check();
+  await page.getByRole('button', {name:'Empezar 5 min'}).click();
+  const activeAudio = count => page.waitForFunction(n => {
+    const audio = window.testAudio[0];
+    return audio?.sources === n && audio.stopped === n - 1 && audio.context.state === 'running';
+  }, count);
+  await activeAudio(1);
+  await page.waitForFunction(() => window.testAudio[0].context.currentTime > 0);
+  await page.clock.fastForward(45100);
+  await activeAudio(2);
+  assert.equal(await page.locator('#phase').textContent(), 'Ejercicio');
+  assert.ok(await page.evaluate(() => Math.abs(window.testAudio[0].buffers[1].duration - (16 * 60 / 138)) < .001));
+  await page.getByRole('button', {name:'Saltar paso'}).click();
+  await activeAudio(3);
+  assert.equal(await page.locator('#phase').textContent(), 'Descanso');
+  await page.getByRole('button', {name:'Saltar paso'}).click();
+  await activeAudio(4);
+  assert.equal(await page.evaluate(() => {
+    const {buffers, maxActive} = window.testAudio[0];
+    return buffers[0] === buffers[2] && buffers[1] === buffers[3] && maxActive === 1;
+  }), true);
+  await page.evaluate(() => {
+    const toggle = document.getElementById('session-music');
+    toggle.click();
+    toggle.click();
+    toggle.click();
+    toggle.click();
+  });
+  await activeAudio(5);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', {configurable:true, value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.waitForFunction(() => window.testAudio[0].context.state === 'suspended');
+  assert.equal(await page.locator('#pause').textContent(), 'Continuar');
+  await page.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.getByRole('button', {name:'Continuar'}).click();
+  await activeAudio(6);
+  for (let i = 0; i < 6; i++) await page.getByRole('button', {name:'Saltar paso'}).click();
+  assert.equal(await page.locator('#phase').textContent(), 'Vuelta a la calma');
+  await activeAudio(11);
+  assert.equal(await page.evaluate(() => {
+    const {buffers, maxActive} = window.testAudio[0];
+    return buffers[0] === buffers.at(-1) && maxActive === 1;
+  }), true);
+  await page.clock.fastForward(75100);
+  await page.locator('#finished').waitFor({state:'visible'});
+  await page.waitForFunction(() => {
+    const audio = window.testAudio[0];
+    return audio.context.state === 'suspended' && audio.stopped === audio.sources;
+  });
+  await page.reload();
+  await page.evaluate(() => { window.noAudioOutput = true; });
+  await page.locator('#settings-panel > summary').click();
+  await page.locator('#music').check();
+  await page.getByRole('button', {name:'Empezar 5 min'}).click();
+  await page.getByText('No se pudo reproducir la música. Puedes seguir entrenando sin ella.').waitFor();
+  await page.clock.fastForward(45100);
+  assert.equal(await page.locator('#phase').textContent(), 'Ejercicio');
+  await page.reload();
+  await page.evaluate(() => {
+    window.AudioContext.prototype.resume = () => new Promise(() => {});
+  });
+  await page.locator('#settings-panel > summary').click();
+  await page.locator('#music').check();
+  await page.getByRole('button', {name:'Empezar 5 min'}).click();
+  await page.clock.fastForward(2100);
+  await page.getByText('No se pudo reproducir la música. Puedes seguir entrenando sin ella.').waitFor({timeout:2500});
+  await page.clock.fastForward(43100);
+  assert.equal(await page.locator('#phase').textContent(), 'Ejercicio');
+  await page.reload();
   if (process.env.UX_SCREENSHOT) {
     await page.setViewportSize({width:390,height:844});
     await page.screenshot({path:process.env.UX_SCREENSHOT});
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  console.log('PASS immediate start at 320/390 px, progressive disclosure, validation, mobile + desktop, board, reduced motion, real audio lifecycle, offline reload, local history, deletion and training plan');
+  console.log('PASS immediate start at 320/390 px, progressive disclosure, validation, mobile + desktop, board, reduced motion, native phase audio, offline weight, local history, training plan and share fallbacks');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

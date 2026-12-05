@@ -16,6 +16,8 @@ sin abrir ningún menú. El resto sigue disponible en filas claras y plegadas.
   instalación soporta la caché nueva y mantiene 5/15/30 min, música y tabla.
 
 Pruebas: `tests/browser-smoke.mjs` (UX-1 a UX-3 y regresiones) y
-`tests/browser-upgrade.mjs` (UX-4 y actualización v1–v4).
+`tests/browser-upgrade.mjs` (UX-4 y actualización v1–v5 a v6).
 Responsable de presentación: Dot. El usuario decide ampliaciones posteriores;
 sin decisiones bloqueantes. No se toca el motor de rutinas.
+
+En v6 se mantienen los controles secundarios plegados, incluido «Compartir app» en Ayuda e instalación. [Criterios de v6](2026-12-05-weight-and-music-design.md)
