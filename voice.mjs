@@ -20,10 +20,11 @@ const technique = {
 };
 
 export function clipForStep(step) {
-  return step.kind === 'work' ? step.key : step.kind;
+  return step.kind === 'work' || step.spoken ? step.key : step.kind;
 }
 
 export function describeStep(step) {
+  if (step.spoken) return step.spoken;
   if (step.kind === 'warm') return 'Calentamiento. Marcha suave, sin saltar.';
   if (step.kind === 'cool') return 'Vuelta a la calma. Camina despacio y respira con calma.';
   if (step.kind === 'rest') return 'Descansa y recupera la respiración.';
@@ -33,6 +34,7 @@ export function describeStep(step) {
 export const extraClips = {
   test:'Guía por voz. Te acompañaré durante la rutina.',
   finish:'Sesión terminada. Respira con calma.',
+  'cinta-finish':'Sesión de cinta terminada. Reduce el paso y detén la máquina con sus controles.',
 };
 
 export function createVoice({Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext,

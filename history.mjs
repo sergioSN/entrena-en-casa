@@ -1,4 +1,5 @@
 // @linked docs/specs/2026-12-05-workout-history-design.md
+// @linked docs/specs/2026-12-05-treadmill-design.md
 export const HISTORY_KEY = 'entrena-en-casa:history:v1';
 
 function localDateKey(date) {
@@ -25,6 +26,7 @@ function normalizeEntry(entry) {
   const date = normalizeDate(entry.date);
   const seconds = Number.isFinite(entry.seconds) ? Math.round(entry.seconds) : 0;
   if (!date || seconds < 1 || seconds > 86400) return null;
+  if (entry.activity === 'treadmill') return {date, seconds, kcal:null, activity:'treadmill'};
   const kcal = Number.isSafeInteger(entry.kcal) && entry.kcal >= 0 ? entry.kcal : null;
   return {date, seconds, kcal};
 }

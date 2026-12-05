@@ -1,6 +1,8 @@
 // @linked docs/specs/2026-12-05-entrena-en-casa-design.md
 import { asClock, buildRoutine, FOCUSES } from './routines.mjs';
 import { SessionClock } from './timer.mjs';
+// @linked docs/specs/2026-12-05-treadmill-design.md
+import { buildTreadmill } from './treadmill.mjs';
 // @linked docs/specs/2026-12-05-workout-media-design.md
 import { createDemo } from './motion.mjs';
 import { createMusic } from './music.js';
@@ -18,6 +20,7 @@ const setup = $('setup'), session = $('session'), finished = $('finished');
 const board = $('board'), dialog = $('exit-dialog');
 const phaseNames = {warm: 'Calentamiento', work: 'Ejercicio', rest: 'Descanso', cool: 'Vuelta a la calma'};
 let steps = [], minutes = 5, clock, interval, lastIndex = -1;
+let treadmillMode = false, treadmillMinutes = 5;
 let interrupted = false, resumeAfterDialog = false, deferredInstall;
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 let motionOverride, audioRequest = 0, requestedTrack, workout, historyLimit = 12;
@@ -44,7 +47,7 @@ function say(clip, status) {
 $('try-voice').addEventListener('click', () => say('test', $('voice-setup-status')));
 repeatVoice.addEventListener('click', () => {
   if (repeatVoice.disabled || repeatVoice.hidden || session.hidden) return;
-  say(clipForStep(steps[clock.index]), $('voice-session-status'));
+  say(clipForStep(clock.steps[clock.index]), $('voice-session-status'));
 });
 // @linked docs/specs/2026-12-05-workout-update-design.md
 const previewDemo = createDemo($('preview-demo').querySelector('svg'));
@@ -54,7 +57,7 @@ let updateReady = false;
 function syncWelcome() {
   $('share-app').hidden = setup.hidden;
   $('update-notice').hidden = !updateReady || !session.hidden;
-  previewDemo.setPlaying(!document.hidden && !setup.hidden && $('settings-panel').open && !$('preview-demo').hidden);
+  previewDemo.setPlaying(!treadmillMode && !document.hidden && !setup.hidden && $('settings-panel').open && !$('preview-demo').hidden);
 }
 $('settings-panel').addEventListener('toggle', syncWelcome);
 $('preview-motion-toggle').addEventListener('click', () => {
@@ -141,9 +144,12 @@ window.addEventListener('storage', event => {
 
 let preparedPlan = null, habitualBeforePlan;
 const selected = name => document.querySelector(`input[name=${name}]:checked`).value;
+const selectMinutes = duration => {
+  document.querySelector(`input[name=minutes][value="${duration}"]`).checked = true;
+};
 
 function selectRoutine({minutes: duration, focus}) {
-  document.querySelector(`input[name=minutes][value="${duration}"]`).checked = true;
+  selectMinutes(duration);
   document.querySelector(`input[name=focus][value="${focus}"]`).checked = true;
 }
 
@@ -244,7 +250,7 @@ function quietMusic(reset = false) {
 
 async function startMusic() {
   if (!$('session-music').checked || clock?.status !== 'running' || document.hidden) return;
-  const track = steps[clock.index].kind === 'work' ? workout.musicStyle : 'calm';
+  const track = clock.steps[clock.index].kind === 'work' ? workout.musicStyle : 'calm';
   if (track === requestedTrack) return;
   requestedTrack = track;
   const request = ++audioRequest;
@@ -252,7 +258,8 @@ async function startMusic() {
   const playing = await music.play(track);
   if (request === audioRequest && !playing) {
     quietMusic();
-    $('session-music').checked = $('music').checked = false;
+    $('session-music').checked = false;
+    if (workout.activity !== 'treadmill') $('music').checked = false;
     $('music-status').textContent = 'No se pudo reproducir la música. Puedes seguir entrenando sin ella.';
   }
 }
@@ -307,7 +314,7 @@ function renderHistory(message = '') {
     const details = document.createElement('span');
     date.dateTime = entry.date;
     date.textContent = longDay.format(asDay(entry));
-    details.textContent = timeLabel(entry.seconds) + (entry.kcal == null ? '' : ` · ${entry.kcal} kcal est.`);
+    details.textContent = (entry.activity === 'treadmill' ? 'Cinta · ' : '') + timeLabel(entry.seconds) + (entry.kcal == null ? '' : ` · ${entry.kcal} kcal est.`);
     row.append(date, details);
     return row;
   }));
@@ -316,9 +323,10 @@ function renderHistory(message = '') {
 
 function recordWorkout(ended = false) {
   if (!workout) return;
-  const {level, weight, plan, targetWork} = workout;
+  const {level, weight, plan, targetWork, activity} = workout;
+  const treadmill = activity === 'treadmill';
   workout = null;
-  if (!rememberWeight.checked) weightInput.value = '';
+  if (!treadmill && !rememberWeight.checked) weightInput.value = '';
   const secondsByKind = clock.elapsedByKind();
   const elapsed = Math.floor(Object.values(secondsByKind).reduce((sum, value) => sum + value, 0));
   const result = $('workout-result');
@@ -334,16 +342,43 @@ function recordWorkout(ended = false) {
     renderPlan();
   }
   if (elapsed < 1) return;
-  const kcal = estimateCalories({secondsByKind, level, weight});
-  const saved = saveWorkout(storage, {date:new Date(), seconds:elapsed, kcal});
+  const kcal = treadmill ? null : estimateCalories({secondsByKind, level, weight});
+  const saved = saveWorkout(storage, {date:new Date(), seconds:elapsed, kcal, activity});
   const feedback = saved ? 'Entrenamiento guardado.' : 'El navegador no pudo guardar este entrenamiento.';
   result.textContent = `${timeLabel(elapsed)}${kcal == null ? '' : ` · ${kcal} kcal estimadas`}. ${feedback}`;
   renderHistory(saved ? '' : feedback);
   return feedback;
 }
 
+function setMode(treadmill) {
+  treadmillMode = treadmill;
+  $('mode-exercises').setAttribute('aria-pressed', !treadmill);
+  $('mode-treadmill').setAttribute('aria-pressed', treadmill);
+  for (const id of ['exercise-heading','exercise-intro','selection-summary','settings-panel','plan-panel']) {
+    $(id).hidden = treadmill;
+  }
+  for (const id of ['treadmill-heading','treadmill-options','treadmill-guide']) $(id).hidden = !treadmill;
+  selectMinutes(treadmill ? treadmillMinutes : minutes);
+  updateSelection();
+  syncWelcome();
+}
+
+$('mode-exercises').addEventListener('click', () => setMode(false));
+$('mode-treadmill').addEventListener('click', () => setMode(true));
+$('how-open').addEventListener('click', () => $('how-dialog').showModal());
+
 function updateSelection() {
-  minutes = Number(document.querySelector('input[name=minutes]:checked').value);
+  const duration = Number(selected('minutes'));
+  if (treadmillMode) {
+    treadmillMinutes = duration;
+    $('plan-prepared').hidden = true;
+    $('start').firstChild.nodeValue = `Empezar en cinta · ${duration} min `;
+    $('treadmill-format').textContent = duration === 5 ? 'Recorrido breve · 2 min suaves al principio y al final'
+      : '5 min suaves al principio y al final';
+    $('treadmill-jog-hint').hidden = selected('treadmill-mode') === 'walk';
+    return;
+  }
+  minutes = duration;
   const level = selected('level'), focus = selected('focus');
   if (preparedPlan && (preparedPlan.minutes !== minutes || preparedPlan.focus !== focus)) {
     preparedPlan = null;
@@ -370,7 +405,7 @@ function updateSelection() {
 function show(view, heading) {
   for (const pane of [setup, session, finished]) pane.hidden = pane !== view;
   if (view === setup) {
-    restoreHabitual();
+    if (!treadmillMode) restoreHabitual();
     updateSelection();
   }
   syncWelcome();
@@ -385,32 +420,37 @@ function render(value, announceFinish = true) {
     demo.setPlaying(false);
     voice.cancel();
     quietMusic(true);
+    const treadmill = workout.activity === 'treadmill';
     recordWorkout(true);
     show(finished, $('finished-title'));
-    if (announceFinish && voiceEnabled.checked) say('finish', $('voice-finished-status'));
+    if (announceFinish && voiceEnabled.checked) say(treadmill ? 'cinta-finish' : 'finish', $('voice-finished-status'));
     return;
   }
   const {step, index} = value;
+  const treadmill = workout.activity === 'treadmill';
   const seconds = asClock(value.seconds);
   if ($('timer').textContent !== seconds) $('timer').textContent = seconds;
-  $('progress').value = minutes * 60 - value.totalSeconds;
+  $('progress').value = workout.duration * 60 - value.totalSeconds;
   $('pause').textContent = value.status === 'running' ? 'Pausar' : 'Continuar';
   $('time-caption').textContent = value.status === 'paused'
-    ? interrupted ? 'En pausa al salir de la pantalla' : 'En pausa'
+    ? treadmill ? 'Reloj en pausa. Usa los controles de la cinta.'
+      : interrupted ? 'En pausa al salir de la pantalla' : 'En pausa'
     : 'Tiempo de este paso';
   if (index !== lastIndex) {
     voice.cancel();
     lastIndex = index;
-    $('session-label').textContent = `${minutes} MIN · PASO ${index + 1} DE ${steps.length}`;
-    $('phase').textContent = phaseNames[step.kind];
+    $('session-label').textContent = `${treadmill ? 'CINTA · ' : ''}${workout.duration} MIN · PASO ${index + 1} DE ${clock.steps.length}`;
+    const phase = treadmill && step.kind === 'rest' ? 'Recuperación' : phaseNames[step.kind];
+    $('phase').textContent = phase;
     $('exercise').textContent = step.title;
-    const visible = demo.select(step.key);
+    const visible = demo.select(treadmill ? undefined : step.key);
     $('exercise-demo').hidden = !visible;
     $('motion-toggle').hidden = !demo.animated;
     $('instruction').textContent = step.instructions;
-    $('caution').textContent = step.caution;
-    $('next').textContent = steps[index + 1] ? `Después: ${steps[index + 1].title}` : 'Último paso de la sesión';
-    $('announcement').textContent = `${phaseNames[step.kind]}: ${step.title}`;
+    $('caution').textContent = treadmill ? 'La app solo guía. Ajusta el paso con los controles de la cinta.' : step.caution;
+    const next = clock.steps[index + 1];
+    $('next').textContent = next ? `Después: ${next.title}` : 'Último paso de la sesión';
+    $('announcement').textContent = `${phase}: ${step.title}`;
   }
   if (value.status === 'running' && index !== voiceIndex) {
     voiceIndex = index;
@@ -437,21 +477,23 @@ function pauseClock(fromHidden = false) {
   quietMusic();
 }
 
-document.querySelectorAll('input[name=minutes], input[name=level], input[name=focus], #board, #music, #music-style')
+document.querySelectorAll('input[name=minutes], input[name=level], input[name=focus], input[name=treadmill-mode], #board, #music, #music-style')
   .forEach(el => el.addEventListener('change', () => {
     $('settings-status').textContent = '';
     updateSelection();
   }));
-$('start').addEventListener('click', () => {
-  if (!weightInput.validity.valid) {
-    $('settings-panel').open = true;
-    weightInput.reportValidity();
-    return;
-  }
-  workout = {level:selected('level'), weight:weightInput.value, plan:preparedPlan, musicStyle:$('music-style').value,
-    targetWork:steps.filter(step => step.kind === 'work').reduce((n, step) => n + step.seconds, 0)};
-  preparedPlan = null;
-  $('plan-prepared').hidden = true;
+function launchWorkout(activeSteps, duration, details) {
+  workout = {...details, duration, musicStyle:$('music-style').value};
+  const treadmill = details.activity === 'treadmill';
+  session.dataset.activity = treadmill ? 'treadmill' : 'exercises';
+  (treadmill ? $('caution') : $('announcement')).before($('next'));
+  $('finished-title').textContent = treadmill ? 'Sesión de cinta terminada' : 'Sesión terminada';
+  $('finished-message').textContent = treadmill
+    ? 'Baja el paso y detén la máquina con sus controles cuando estés a un ritmo cómodo.'
+    : 'Has llegado al final. Respira con calma y tómate un momento antes de seguir con tu día.';
+  $('exit-message').textContent = treadmill
+    ? 'El reloj está en pausa. Usa los controles de la cinta para detener la máquina.'
+    : 'Puedes volver a las rutinas o continuar por donde ibas.';
   $('plan-outcome').hidden = true;
   $('session-music').checked = $('music').checked;
   $('workout-result').hidden = true;
@@ -459,13 +501,30 @@ $('start').addEventListener('click', () => {
   $('voice-setup-status').textContent = '';
   $('voice-session-status').textContent = '';
   $('voice-finished-status').textContent = '';
-  clock = new SessionClock(steps);
+  clock = new SessionClock(activeSteps);
   lastIndex = voiceIndex = -1;
   interrupted = false;
-  $('progress').max = minutes * 60;
+  $('progress').max = duration * 60;
   render(clock.start());
   show(session, $('exercise'));
   startTicker();
+}
+
+$('start').addEventListener('click', () => {
+  if (treadmillMode) {
+    launchWorkout(buildTreadmill(treadmillMinutes, selected('treadmill-mode')), treadmillMinutes, {activity:'treadmill'});
+    return;
+  }
+  if (!weightInput.validity.valid) {
+    $('settings-panel').open = true;
+    weightInput.reportValidity();
+    return;
+  }
+  const plan = preparedPlan;
+  preparedPlan = null;
+  $('plan-prepared').hidden = true;
+  const targetWork = steps.filter(step => step.kind === 'work').reduce((n, step) => n + step.seconds, 0);
+  launchWorkout(steps, minutes, {level:selected('level'), weight:weightInput.value, plan, targetWork});
 });
 $('pause').addEventListener('click', () => {
   if (clock.status === 'running') pauseClock();
@@ -509,7 +568,7 @@ $('motion-toggle').addEventListener('click', () => {
 });
 motionPreference.addEventListener('change', updateMotion);
 $('session-music').addEventListener('change', () => {
-  $('music').checked = $('session-music').checked;
+  if (workout?.activity !== 'treadmill') $('music').checked = $('session-music').checked;
   if ($('session-music').checked) void startMusic();
   else quietMusic();
 });

@@ -8,3 +8,5 @@ El usuario pidió ver lo entrenado, su evolución y una estimación del gasto. N
 - **HIST-4:** Si el navegador no permite guardar, el entrenamiento sigue y se avisa. Al abrir sin red, el historial y sus controles siguen disponibles. Pruebas: `tests/history.test.mjs`, `tests/browser-smoke.mjs`.
 
 Dot decide la presentación y la integración; Sergio conserva las decisiones de ampliación (por ejemplo, exportación o sincronización). No hay decisiones bloqueantes.
+
+En v12 las sesiones de cinta añaden el campo opcional `activity: "treadmill"` a sus entradas v1 y registran únicamente tiempo, con kcal nulas. [Criterio CIN-4](2026-12-05-treadmill-design.md)

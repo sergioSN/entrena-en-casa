@@ -77,3 +77,16 @@ test('HIST-3: estimates active kcal by elapsed phase only and never assumes weig
   assert.equal(estimateCalories({secondsByKind: {work:0}, weight: 70}), null);
   assert.equal(estimateCalories({secondsByKind: {work:-1}, weight: 70}), null);
 });
+
+test('CIN-4: treadmill entries preserve v1 rows and retain only timer duration plus activity', () => {
+  const storage = mockStorage();
+  storage.setItem(HISTORY_KEY, '[{"date":"2026-12-04","seconds":480,"kcal":22}]');
+  assert.equal(saveWorkout(storage, {
+    date:'2026-12-05',seconds:300,activity:'treadmill',kcal:30,weight:72,distance:4,
+  }),true);
+  assert.deepEqual(loadHistory(storage),[
+    {date:'2026-12-05',seconds:300,kcal:null,activity:'treadmill'},
+    {date:'2026-12-04',seconds:480,kcal:22},
+  ]);
+  assert.ok(weekSummary(loadHistory(storage),new Date(2026,11,5)).some(day=>day.seconds===300));
+});
