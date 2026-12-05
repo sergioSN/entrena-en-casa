@@ -40,8 +40,17 @@
       <p class="caption" id="share-status" role="status"></p>
 
       <section class="start-section" id="choose" aria-labelledby="headline">
-        <h1 id="headline" tabindex="-1">¿Cuánto tiempo<br class="headline-break"> tienes?</h1>
-        <p class="intro">Entrena en casa, sin pesas y a tu ritmo.</p>
+        <div class="routine-modes" role="group" aria-label="Tipo de rutina">
+          <button type="button" class="quiet" id="mode-exercises" aria-pressed="true">Ejercicios</button>
+          <button type="button" class="quiet" id="mode-treadmill" aria-pressed="false">Cinta</button>
+        </div>
+        <h1 id="headline" tabindex="-1"><span id="exercise-heading">¿Cuánto tiempo<br class="headline-break"> tienes?</span><span id="treadmill-heading" hidden>Entrena en cinta</span></h1>
+        <p class="intro" id="exercise-intro">Entrena en casa, sin pesas y a tu ritmo.</p>
+        <fieldset class="choices levels treadmill-options" id="treadmill-options" hidden>
+          <legend class="sr-only">Modo de cinta</legend>
+          <label><input type="radio" name="treadmill-mode" value="walk" checked><span class="choice"><b>Caminar</b></span></label>
+          <label><input type="radio" name="treadmill-mode" value="intervals"><span class="choice"><b>Caminar y trotar</b></span></label>
+        </fieldset>
         <fieldset class="choices minutes">
           <legend class="sr-only">Duración</legend>
           <label><input type="radio" name="minutes" value="5" checked><span class="choice"><strong>5<span> min</span></strong></span></label>
@@ -51,6 +60,12 @@
         <p id="plan-prepared" class="notice" role="status" hidden></p>
         <button type="button" class="primary" id="start">Empezar 5 min <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
         <p class="selection" id="selection-summary">Cuerpo completo · Suave</p>
+        <button type="button" class="quiet how-open" id="how-open" aria-haspopup="dialog">Cómo funciona</button>
+        <div id="treadmill-guide" class="treadmill-guide" hidden>
+          <p id="treadmill-format" class="caption"></p>
+          <p>Prepara el teléfono antes de moverte. Sigue el manual de la cinta y usa su clip de seguridad si lo tiene. Usa los controles de la máquina para cambiar el paso o detenerla. Pausar la app solo pausa el reloj.</p>
+          <p id="treadmill-jog-hint" hidden>Trota solo si la máquina permite correr y te resulta cómodo. Si te cuesta hablar, sigue caminando.</p>
+        </div>
       </section>
       <section class="home-menu" aria-label="Más opciones">
       <details class="disclosure" id="settings-panel">
@@ -239,6 +254,15 @@
       <button type="button" class="primary" id="restart">Volver a las rutinas</button>
     </section>
 
+    <dialog id="how-dialog" aria-labelledby="how-title">
+      <h2 id="how-title">Cómo funciona</h2>
+      <ol>
+        <li>Elige Ejercicios o Cinta.</li>
+        <li>Elige el modo y el tiempo. Pulsa Empezar.</li>
+        <li>Sigue las indicaciones y la voz. Si usas cinta, cambia la velocidad en la máquina.</li>
+      </ol>
+      <form method="dialog"><button type="submit" class="quiet" autofocus>Cerrar</button></form>
+    </dialog>
     <dialog id="history-dialog" aria-labelledby="history-delete-title">
       <h2 id="history-delete-title">¿Borrar todo tu historial?</h2>
       <p>Se eliminarán los entrenamientos guardados en este navegador. No se puede deshacer.</p>
@@ -246,7 +270,7 @@
     </dialog>
     <dialog id="exit-dialog" aria-labelledby="exit-title">
       <h2 id="exit-title">¿Terminar la sesión?</h2>
-      <p>Puedes volver a las rutinas o continuar por donde ibas.</p>
+      <p id="exit-message">Puedes volver a las rutinas o continuar por donde ibas.</p>
       <form method="dialog" class="session-buttons"><button value="continue" class="quiet" autofocus>Seguir</button><button value="exit" class="primary">Terminar sesión</button></form>
     </dialog>
   </main>
@@ -273,6 +297,6 @@
       <path class="demo-guide"/>
     </svg>
   </template>
-  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 11</small></footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 12</small></footer>
 </body>
 </html>

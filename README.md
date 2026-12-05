@@ -38,3 +38,5 @@ No hay registro, analítica, perfiles ni sincronización. El historial es local 
 En «Ajustar rutina» puedes abrir la guía de agarres. Los esquemas muestran separación relativa de las manos. Identifica las posiciones admitidas con el manual de tu unidad. En «Brazos, pecho y abdomen» con nivel Estándar hay una plancha de antebrazos en el suelo, incluso en la sesión de 5 minutos. [Demos y técnica](docs/specs/2026-12-05-technique-demos-design.md)
 
 En «Ajustar rutina», «Guardar ajustes» recuerda tu rutina habitual en este navegador. La guía por voz viene activa. «Probar voz» reproduce la muestra incluida y «Repetir indicación» vuelve a leer el paso actual. Puedes apagar la guía. La voz incluida funciona sin conexión una vez guardados los recursos. [Procedencia y generación de los clips](voice-audio/README.md)
+
+En Inicio, «Ejercicios» conserva tu rutina habitual y «Cinta» ofrece caminar o caminar y trotar, en 5, 15 o 30 minutos. La cinta se maneja desde sus propios controles. El historial local indica el tiempo de las sesiones de cinta. «Cómo funciona» abre una guía breve.

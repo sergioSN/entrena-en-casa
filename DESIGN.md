@@ -39,3 +39,7 @@ Las demos calculan las articulaciones entre fotogramas para conservar las propor
 ## Ajustes guardados y voz incluida
 
 En v11, «Guardar ajustes» conserva la rutina habitual en el navegador. El peso se guarda por separado, solo al activar su opción. La guía viene encendida y usa MP3 en español incluidos en la caché. «Probar voz» reproduce una muestra a petición. [Diseño y pruebas](docs/specs/2026-12-05-saved-settings-voice-design.md)
+
+## Ejercicios, Cinta y la guía de Inicio
+
+Dos entradas en Inicio comparten duración y Empezar. Cinta ofrece caminar o alternar caminar y trotar y conserva aparte las selecciones de Ejercicios. «Cómo funciona» es una guía opcional de tres pasos. [Criterios y referencias](docs/specs/2026-12-05-treadmill-design.md)

@@ -20,6 +20,7 @@ SHERPA_CONFIG = "0e0dda87c732f6f38771ff274a6380d9252f327dca77aa2963d5fbdf9ec5484
 
 LINES = """
 import { buildRoutine, FOCUSES } from './routines.mjs';
+import { buildTreadmill } from './treadmill.mjs';
 import { clipForStep, describeStep, extraClips } from './voice.mjs';
 const lines = {...extraClips};
 for (const focus of Object.keys(FOCUSES)) {
@@ -28,6 +29,9 @@ for (const focus of Object.keys(FOCUSES)) {
       lines[clipForStep(step)] = describeStep(step);
     }
   }
+}
+for (const mode of ['walk','intervals']) {
+  for (const step of buildTreadmill(5,mode)) lines[clipForStep(step)] = describeStep(step);
 }
 console.log(JSON.stringify(lines));
 """
