@@ -56,7 +56,27 @@ try {
   await page.goto(url);
   assert.equal(await page.title(), 'Entrena en casa');
   assert.equal(await page.locator('#update-app').isVisible(), false);
+  // UX-1/2: the first screen is ready to train, with optional content collapsed.
+  for (const [width, height] of [[320,640], [390,844]]) {
+    await page.setViewportSize({width,height});
+    const start = await page.locator('#start').boundingBox();
+    assert.ok(start && start.y + start.height <= height, 'start visible above fold');
+    assert.equal(await page.locator('#settings-panel').getAttribute('open'), null);
+    assert.equal(await page.locator('#plan-panel').getAttribute('open'), null);
+    assert.equal(await page.locator('#history-panel').getAttribute('open'), null);
+  }
+  assert.equal(await page.locator('#music').isVisible(), false);
+  await page.locator('#settings-panel > summary').click();
   assert.equal(await page.locator('#music').isVisible(), true);
+  await page.locator('#music').check();
+  assert.match(await page.locator('#selection-summary').textContent(), /Con música/);
+  await page.locator('#music').uncheck();
+  await page.locator('#weight').fill('501');
+  await page.locator('#settings-panel > summary').click();
+  await page.locator('#start').click();
+  assert.equal(await page.locator('#settings-panel').getAttribute('open'), '');
+  assert.equal(await page.locator('#session').isVisible(), false);
+  await page.locator('#weight').fill('');
   await page.getByRole('button', {name:'Ver animación de ejemplo'}).click();
   const previewY = await page.locator('#preview-demo circle').getAttribute('cy');
   await page.waitForFunction(y => document.querySelector('#preview-demo circle').getAttribute('cy') !== y, previewY);
@@ -101,6 +121,7 @@ try {
   const previous = await page.evaluate(() => JSON.parse(localStorage.getItem('entrena-en-casa:history:v1') || '[]').length);
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('#settings-panel > summary').click();
   await page.locator('#weight').fill('70');
   assert.equal(await page.locator('#music').isChecked(), false);
   await page.getByRole('button', {name:'Empezar 5 min'}).click();
@@ -140,11 +161,13 @@ try {
   await page.locator('#history-dialog').getByRole('button', {name:'Borrar historial',exact:true}).click();
   await page.waitForFunction(() => document.getElementById('history-status').textContent === 'Historial borrado.');
   assert.equal(await page.evaluate(() => localStorage.getItem('entrena-en-casa:history:v1')), null);
+  await page.locator('#settings-panel > summary').click();
   // PLAN-1/2/3/4: practice different content, then complete a real timed plan session offline.
   await page.getByText('Piernas y glúteos',{exact:true}).click();
   assert.equal(await page.locator('#board').isDisabled(), true);
   await page.getByText('Brazos, pecho y abdomen',{exact:true}).click();
   await page.waitForFunction(() => document.getElementById('preview').textContent.includes('Abrir los brazos'));
+  await page.locator('#plan-panel > summary').click();
   await page.getByText('Ver las 6 sesiones',{exact:true}).click();
   assert.equal(await page.locator('#plan-sessions li').count(),6);
   await page.getByRole('button',{name:'Preparar sesión del plan'}).click();
@@ -168,9 +191,13 @@ try {
   await page.reload();
   assert.match(await page.locator('#plan-summary').textContent(),/1 de 6.*Piernas y glúteos/);
   assert.equal(await page.locator('#plan-progress').evaluate(el=>el.value),1);
+  if (process.env.UX_SCREENSHOT) {
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:process.env.UX_SCREENSHOT});
+  }
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  console.log('PASS mobile + desktop, board, reduced motion, real audio lifecycle, offline reload, local history, deletion and training plan');
+  console.log('PASS immediate start at 320/390 px, progressive disclosure, validation, mobile + desktop, board, reduced motion, real audio lifecycle, offline reload, local history, deletion and training plan');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
