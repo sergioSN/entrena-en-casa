@@ -1,5 +1,6 @@
 // @linked docs/specs/2026-12-05-rigged-demos-design.md
 // @linked docs/specs/2026-12-05-technique-demos-design.md
+// @linked docs/specs/2026-12-05-treadmill-silhouette-design.md
 // Foot targets are ankles. Y=146 plants the shoe sole on the floor at Y=153.
 const frame = (hip, lean, feet, hands, head = lean) =>
   [...hip, lean, ...feet.flat(), ...hands.flat(), head];
@@ -74,7 +75,20 @@ const DEMOS = {
 };
 
 for (const [key, data] of Object.entries(DEMOS)) data.key = key;
-export function getDemo(key) { return Object.hasOwn(DEMOS, key) ? DEMOS[key] : undefined; }
+const gait = (duration, stance, stride, lift, hipHeight, lean, elbow) =>
+  ({duration, equipment:'treadmill', gait:{stance,stride,lift,hipHeight,lean,elbow}});
+const easyWalk = gait(1450,.62,15,8,91,5,28);
+const treadmillDemos = {
+  'cinta-warm':easyWalk,
+  'cinta-rest':easyWalk,
+  'cinta-cool':easyWalk,
+  'cinta-walk':gait(1120,.58,20,11,93,8,38),
+  'cinta-trot':gait(820,.43,22,21,94,13,72),
+};
+export function getDemo(key) {
+  if (Object.hasOwn(treadmillDemos,key)) return treadmillDemos[key];
+  return Object.hasOwn(DEMOS,key) ? DEMOS[key] : undefined;
+}
 
 const rad = degrees => degrees * Math.PI / 180;
 const polar = (origin, angle, length) => [origin[0] + Math.cos(rad(angle)) * length, origin[1] + Math.sin(rad(angle)) * length];
@@ -110,7 +124,35 @@ function controls({duration,frames}, elapsed) {
   return frames[index].map((value, i) => value + (next[i] - value) * ease);
 }
 
+function sampleGait({duration,gait}, elapsed) {
+  const {stance,stride,lift,hipHeight,lean,elbow} = gait;
+  const phase = (elapsed % duration) / duration;
+  const hip = [111,hipHeight + 1.4 * Math.cos(4 * Math.PI * (phase - .18))];
+  const neck = polar(hip, lean - 90, 42);
+  const head = polar(neck, 5 - 90, 15);
+  const chest = between(neck,hip,.16);
+  const legs = [], arms = [];
+  for (const offset of [0,.5]) {
+    const cycle = (phase + offset) % 1;
+    const swing = Math.max(0,(cycle - stance) / (1 - stance));
+    // The belt carries the planted foot back at a constant rate. In swing,
+    // the foot first lifts behind the body, then reaches forward for contact.
+    const x = swing ? -stride * Math.cos(Math.PI * swing) : stride * (1 - 2 * cycle / stance);
+    const raised = swing ? lift * Math.sin(Math.PI * swing) * (1.35 - .7 * swing) : 0;
+    const side = offset ? -1 : 1;
+    const pelvis = [hip[0] + side * 2,hip[1]];
+    legs.push(chain(pelvis,[pelvis[0]+x,146-raised],30,29,1));
+    const shoulder = [chest[0]+side*3,chest[1]+side];
+    const angle = 92 + x * 20 / stride;
+    const joint = polar(shoulder,angle,24);
+    const end = polar(joint,angle-elbow,23);
+    arms.push({root:shoulder,joint,end,target:end});
+  }
+  return {hip,neck,head,chest,headTilt:5,legs,arms};
+}
+
 export function sampleRig(data, elapsed) {
+  if (data.gait) return sampleGait(data,elapsed);
   const p = controls(data, elapsed);
   const hip = alignment.has(data.key)
     ? polar(between(p.slice(3,5),p.slice(5,7),.5), p[2]-90, 58.97)
@@ -175,6 +217,10 @@ const cues = {
 };
 
 const supports = {
+  treadmill: [
+    'M35 153H203Q214 153 214 159V162H34Q29 162 29 158T35 153ZM186 153L197 76H204L194 153ZM181 67H208L216 77H188ZM37 162H48V166H37ZM194 162H205V166H194Z',
+    'M37 153H186M40 158H188M199 78L189 150M188 69H207M195 74H208M177 89H199',
+  ],
   chair: ['M71 92H79V117H113V124H108V153H103V124H79V153H73Z', 'M69 92V153'],
   wall: ['M183 29H221V153H183Z', 'M183 29V153'],
   counter: ['M151 91H222V99H151ZM166 99H217V153H166Z', 'M166 99V153M217 99V153'],
@@ -278,18 +324,20 @@ export function createDemo(svg) {
         equipment.setAttribute('d', surface);
         rails.setAttribute('d', edge);
         svg.classList.toggle('demo-frontal', frontal.has(key));
-        svg.setAttribute('viewBox', lowPoses.has(key) ? '25 56 198 106' : '0 0 248 166');
+        svg.classList.toggle('demo-treadmill', Boolean(current.gait));
+        svg.setAttribute('viewBox', current.gait ? '20 13 207 159'
+          : lowPoses.has(key) ? '25 56 198 106' : '0 0 248 166');
         svg.dataset.exercise = key;
         if (!alignment.has(key)) guide.removeAttribute('d');
-        caption.textContent = cues[key];
+        caption.textContent = cues[key] ?? '';
         draw();
       }
       return Boolean(current);
     },
-    get animated() { return (current?.frames.length ?? 0) > 1; },
+    get animated() { return Boolean(current?.gait) || (current?.frames.length ?? 0) > 1; },
     setPlaying(playing) {
       if (!playing) pause();
-      else if (current?.frames.length > 1 && frame === undefined) frame = requestAnimationFrame(tick);
+      else if (this.animated && frame === undefined) frame = requestAnimationFrame(tick);
     },
   };
 }

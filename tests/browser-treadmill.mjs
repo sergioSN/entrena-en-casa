@@ -87,7 +87,7 @@ export async function verifyTreadmill(browser,url) {
       assert.equal(await page.evaluate(()=>speechSynthesis.getVoices().length),0);
       assert.equal(await page.evaluate(()=>window.clipTest.gains.length),0);
       assert.equal(await clock.textContent(),'2:00');
-      assert.equal(await page.locator('#exercise-demo').isVisible(),false);
+      assert.equal(await page.locator('#exercise-demo').isVisible(),true);
       assert.match(await page.locator('#next').textContent(),/Trote suave/);
       await page.evaluate(()=>{
         Object.defineProperty(document,'hidden',{configurable:true,value:true});

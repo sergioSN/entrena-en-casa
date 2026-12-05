@@ -47,3 +47,7 @@ Dos entradas en Inicio comparten duración y Empezar. Cinta ofrece caminar o alt
 ## Calentamiento y estiramientos
 
 Inicio muestra la duración de los tramos suaves integrados. Tras completar la vuelta a la calma se puede abrir una guía opcional por zona o para después de la cinta. La guía es de lectura, con tiempos orientativos y sin registro adicional. [Diseño y criterios](docs/specs/2026-12-05-warmup-stretching-design.md)
+
+## Silueta en Cinta
+
+La sesión reutiliza la figura articulada para ilustrar marcha suave, marcha viva y trote. El reloj y las acciones conservan su sitio durante los cambios de paso y la figura respeta el movimiento reducido. [Diseño y comprobaciones](docs/specs/2026-12-05-treadmill-silhouette-design.md)
