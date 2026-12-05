@@ -43,3 +43,7 @@ En v11, «Guardar ajustes» conserva la rutina habitual en el navegador. El peso
 ## Ejercicios, Cinta y la guía de Inicio
 
 Dos entradas en Inicio comparten duración y Empezar. Cinta ofrece caminar o alternar caminar y trotar y conserva aparte las selecciones de Ejercicios. «Cómo funciona» es una guía opcional de tres pasos. [Criterios y referencias](docs/specs/2026-12-05-treadmill-design.md)
+
+## Calentamiento y estiramientos
+
+Inicio muestra la duración de los tramos suaves integrados. Tras completar la vuelta a la calma se puede abrir una guía opcional por zona o para después de la cinta. La guía es de lectura, con tiempos orientativos y sin registro adicional. [Diseño y criterios](docs/specs/2026-12-05-warmup-stretching-design.md)

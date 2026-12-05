@@ -18,13 +18,20 @@ button,summary{cursor:pointer}
 .start-section{padding:clamp(17px,5vw,32px) 0 23px}
 .routine-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:17px}
 .routine-modes [aria-pressed=true]{color:var(--blue);border:2px solid var(--blue);background:var(--tint);padding:7px 12px}
-.treadmill-options{margin:12px 0 10px}
-.treadmill-options .choice{min-height:46px}
-.treadmill-guide{margin-top:11px;color:var(--muted);font-size:.86rem}
-.treadmill-guide p{margin:8px 0}
-.how-open{display:flex;width:max-content;margin:5px auto 0;padding-inline:10px;border-color:transparent;background:transparent;color:var(--blue);font-size:.85rem}
-#how-dialog ol{margin:10px 0 16px;padding-inline-start:23px}
-#how-dialog li+li{margin-top:6px}
+#choose .choices legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:700}
+#choose .treadmill-options{margin-block:14px 16px}
+#choose .treadmill-options .choice{min-height:48px}
+#how-treadmill h3{font-size:1rem;margin:10px 0 4px}
+#how-treadmill p{font-size:.9rem;line-height:1.4;margin:6px 0 10px}
+#how-dialog ol,#stretch-dialog ol{margin:10px 0 16px;padding-inline-start:23px}
+#how-dialog li+li,#stretch-dialog li+li{margin-top:6px}
+#phase-summary{line-height:1.35}
+#stretch-dialog{font-size:.94rem;line-height:1.4}
+#stretch-dialog p{margin:8px 0}
+#stretch-area{font-weight:730}
+#stretch-dialog li strong{display:block}
+#finished .session-buttons{margin-top:14px}
+#finished #restart{flex:2}
 .session[data-activity=treadmill] .next{font-size:1.1rem;font-weight:700;color:var(--ink)}
 .start-section h1{font-size:clamp(2rem,7.8vw,3rem);line-height:1.07;letter-spacing:-.055em;font-weight:780;margin:0}
 .intro{margin:9px 0 19px;color:var(--muted)}
@@ -45,6 +52,8 @@ button,summary{cursor:pointer}
 .primary:hover{background:var(--blue-hover)}
 .quiet{border:1px solid var(--edge);background:var(--paper);color:var(--ink)}
 .quiet:hover{background:var(--tint)}
+#how-open{display:flex;width:max-content;margin:5px auto 0;padding-inline:10px;border-color:transparent;background:transparent;color:var(--blue);font-size:.85rem}
+#how-open:hover{background:var(--tint)}
 #share-app{min-width:44px;min-height:44px;padding:0;color:var(--blue)}
 #share-status{margin:0;text-align:left}
 #share-status:not(:empty){margin-top:8px}
