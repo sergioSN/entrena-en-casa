@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102c28">
+  <meta name="description" content="Rutinas guiadas de 5, 15 o 30 minutos para moverte en casa, sin pesas.">
+  <link rel="icon" href="./icons/app.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Entrena en casa</title>
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="topbar wrap">
+    <a class="wordmark" href="./" aria-label="Entrena en casa, inicio"><img src="./icons/app.svg" alt="" width="34" height="34"><span>Entrena<span class="brand-light"> en casa</span></span></a>
+    <div class="top-actions">
+      <span class="offline" id="offline-state" hidden>Sin conexión</span>
+      <button type="button" class="quiet" id="install" hidden>Instalar</button>
+    </div>
+  </header>
+
+  <main class="wrap" id="contenido">
+    <noscript><p class="notice">Activa JavaScript para elegir y seguir una rutina.</p></noscript>
+    <div id="setup">
+      <section class="hero" aria-labelledby="headline">
+        <p class="eyebrow"><span aria-hidden="true"></span> TU ESPACIO DE MOVIMIENTO</p>
+        <h1 id="headline" tabindex="-1">Entrena <em>en casa.</em></h1>
+        <p class="hero-copy">Elige el tiempo que tienes. Te guiamos paso a paso, sin pesas y a tu ritmo.</p>
+        <div class="chips" aria-label="Características"><span>Sin pesas</span><span>Sin saltos</span><span>Sin registro</span></div>
+        <svg class="hero-art" viewBox="0 0 180 170" fill="none" aria-hidden="true">
+          <circle cx="90" cy="85" r="77"/><circle cx="90" cy="85" r="62"/><circle cx="90" cy="85" r="47"/>
+          <path d="M37 106 64 79l18 13 32-37 25 12"/><path d="m123 63 17 4-2-17"/>
+        </svg>
+      </section>
+
+      <section class="panel choose" aria-labelledby="pick-title">
+        <div class="section-title"><span class="step-number">01</span><h2 id="pick-title">Elige el tiempo</h2></div>
+        <fieldset class="choices minutes">
+          <legend class="sr-only">Duración</legend>
+          <label><input type="radio" name="minutes" value="5" checked><span class="choice"><strong>5<span> min</span></strong><small>Para empezar</small></span></label>
+          <label><input type="radio" name="minutes" value="15"><span class="choice"><strong>15<span> min</span></strong><small>Un rato para ti</small></span></label>
+          <label><input type="radio" name="minutes" value="30"><span class="choice"><strong>30<span> min</span></strong><small>Sesión completa</small></span></label>
+        </fieldset>
+        <div class="section-title second"><span class="step-number">02</span><h2>Adapta la rutina</h2></div>
+        <fieldset class="choices levels">
+          <legend class="sr-only">Nivel</legend>
+          <label><input type="radio" name="level" value="gentle" checked><span class="choice"><b>Suave</b><small>De pie y con apoyos</small></span></label>
+          <label><input type="radio" name="level" value="standard"><span class="choice"><b>Estándar</b><small>Incluye ejercicios en suelo</small></span></label>
+        </fieldset>
+        <div class="board-row">
+          <label class="board-toggle"><input type="checkbox" id="board" aria-describedby="board-help" disabled><span><b>Usar tabla de flexiones</b><small id="board-help">Opcional · elige Estándar para usarla</small></span></label>
+          <span class="optional" aria-hidden="true">OPCIONAL</span>
+        </div>
+        <button type="button" class="primary" id="start">Empezar 5 min <span aria-hidden="true">→</span></button>
+        <p class="caption"><span aria-hidden="true">◴</span> Incluye calentamiento, descansos y vuelta a la calma</p>
+      </section>
+
+      <details class="panel info">
+        <summary>¿Qué ejercicios voy a hacer?</summary>
+        <ul id="preview"></ul>
+      </details>
+      <details class="panel info">
+        <summary>Consejos antes de empezar</summary>
+        <p>Busca un espacio despejado y usa apoyos estables. Puedes ir más despacio, hacer menos repeticiones o parar cuando quieras. Si notas dolor o mareo, para.</p>
+        <p>La tabla nunca es necesaria. Si la usas, sigue las instrucciones de tu modelo, verifica que esté firme y evita posiciones que te resulten incómodas.</p>
+      </details>
+      <details class="panel info">
+        <summary>Guardar en el móvil y usar sin conexión</summary>
+        <p>En Android, usa «Instalar» si aparece, o abre el menú del navegador y busca la opción de instalar o añadir a inicio. En Safari para iPhone, abre Compartir y elige «Añadir a pantalla de inicio» si aparece.</p>
+        <p id="cache-state">Abre esta página con conexión la primera vez para preparar el acceso sin red.</p>
+      </details>
+    </div>
+
+    <section id="session" class="panel session" hidden aria-labelledby="exercise">
+      <div class="session-bar"><span id="session-label" class="eyebrow"></span><button type="button" class="quiet exit" id="exit">Terminar</button></div>
+      <progress id="progress" value="0" max="300" aria-label="Progreso de la sesión"></progress>
+      <p class="phase" id="phase">Preparación</p>
+      <h1 id="exercise" tabindex="-1">Calienta poco a poco</h1>
+      <div class="timer" role="timer" aria-label="Tiempo de este paso" id="timer">0:45</div>
+      <p class="time-caption" id="time-caption">Tiempo de este paso</p>
+      <p class="instruction" id="instruction"></p>
+      <p class="notice" id="caution"></p>
+      <div class="session-buttons"><button type="button" class="primary" id="pause">Pausar</button><button type="button" class="quiet" id="skip">Saltar paso</button></div>
+      <p id="next" class="next"></p>
+      <span class="sr-only" aria-live="polite" id="announcement"></span>
+    </section>
+
+    <section id="finished" class="panel session" hidden>
+      <span class="step-number" aria-hidden="true">✓</span>
+      <h1 id="finished-title" tabindex="-1">Sesión terminada</h1>
+      <p id="finished-message">Has llegado al final. Respira con calma y tómate un momento antes de seguir con tu día.</p>
+      <button type="button" class="primary" id="restart">Volver a las rutinas</button>
+    </section>
+
+    <dialog id="exit-dialog" aria-labelledby="exit-title">
+      <h2 id="exit-title">¿Terminar la sesión?</h2>
+      <p>Puedes volver a las rutinas o continuar por donde ibas.</p>
+      <form method="dialog" class="session-buttons"><button value="continue" class="quiet" autofocus>Seguir</button><button value="exit" class="primary">Terminar sesión</button></form>
+    </dialog>
+  </main>
+  <footer class="wrap foot">Entrena en casa <span>·</span> A tu ritmo, sin complicaciones.</footer>
+</body>
+</html>
