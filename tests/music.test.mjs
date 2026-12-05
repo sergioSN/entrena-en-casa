@@ -122,3 +122,13 @@ test('only the newest phase starts after rapid requests with pending audio', asy
   assert.equal(f.sources.length, 2);
   assert.equal(f.sources.filter(source => source.connected).length, 1);
 });
+
+test('HARD-1: Hard Dance is a bounded eight-bar phrase at 150 BPM', async () => {
+  const {music,sources} = fixture();
+  assert.equal(await music.play('hard'), true);
+  const {buffer} = sources[0];
+  assert.equal(buffer.duration, 12.8);
+  const pcm = buffer.getChannelData(0);
+  assert.ok(pcm.every(value => Number.isFinite(value) && Math.abs(value) <= .281));
+  assert.notDeepEqual(pcm.slice(0,12800),pcm.slice(12800,25600));
+});

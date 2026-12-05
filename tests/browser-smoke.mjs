@@ -2,7 +2,7 @@
 // Optional developer-only smoke: use an installed Playwright without adding a site dependency.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = new URL('../', import.meta.url);
@@ -265,7 +265,7 @@ try {
   assert.equal(await page.locator('#plan-progress').evaluate(el=>el.value),1);
   // AUDIO-1/2: accelerated routine time leaves the native audio clock untouched.
   await page.locator('#settings-panel > summary').click();
-  await page.locator('#music-style').selectOption('trance');
+  await page.locator('#music-style').selectOption('hard');
   await page.locator('#music').check();
   await page.getByRole('button', {name:'Empezar 5 min'}).click();
   const activeAudio = count => page.waitForFunction(n => {
@@ -277,7 +277,45 @@ try {
   await page.clock.fastForward(45100);
   await activeAudio(2);
   assert.equal(await page.locator('#phase').textContent(), 'Ejercicio');
-  assert.ok(await page.evaluate(() => Math.abs(window.testAudio[0].buffers[1].duration - (16 * 60 / 138)) < .001));
+  // Render the actual live AudioContext buffer through Chromium's native audio graph.
+  const audioEvidence = await page.evaluate(async includeWav => {
+    const {buffers} = window.testAudio[0];
+    const rate = 22050;
+    const offline = new OfflineAudioContext(1, Math.round(12.8 * rate), rate);
+    const source = offline.createBufferSource();
+    source.buffer = buffers[1];
+    source.connect(offline.destination);
+    source.start();
+    const pcm = (await offline.startRendering()).getChannelData(0);
+    const peak = data => data.reduce((max,value) => Math.max(max,Math.abs(value)),0);
+    const rms = (start,end) => Math.sqrt(pcm.slice(Math.round(start*rate),Math.round(end*rate))
+      .reduce((sum,value) => sum + value ** 2,0) / Math.round((end-start)*rate));
+    const evidence = {seconds:buffers[1].duration, peak:peak(pcm), calmPeak:peak(buffers[0].getChannelData(0)),
+      kicks:Array.from({length:32},(_,i)=>rms(i*.4+.008,i*.4+.055)),
+      offbeat:rms(.215,.27), gap:rms(.175,.19),
+      phraseDifference:Math.sqrt(pcm.slice(0, Math.round(1.6*rate))
+        .reduce((sum,value,i) => sum+(value-pcm[i+Math.round(6.4*rate)])**2,0) / Math.round(1.6*rate))};
+    if (includeWav) {
+      const wav = new Uint8Array(44 + 2*pcm.length);
+      const header = new DataView(wav.buffer);
+      for (const [offset,label] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']]) {
+        for (let i=0;i<label.length;i++) wav[offset+i]=label.charCodeAt(i);
+      }
+      for (const [offset,value] of [[4,wav.length-8],[16,16],[24,rate],[28,rate*2],[40,pcm.length*2]]) header.setUint32(offset,value,true);
+      for (const [offset,value] of [[20,1],[22,1],[32,2],[34,16]]) header.setUint16(offset,value,true);
+      pcm.forEach((value,i)=>header.setInt16(44+i*2,Math.round(value*32767),true));
+      evidence.wav = Array.from(wav);
+    }
+    return evidence;
+  }, Boolean(process.env.HARD_DANCE_WAV));
+  const {wav,...audioStats}=audioEvidence;
+  assert.ok(Math.abs(audioStats.seconds-12.8)<.001);
+  assert.ok(audioStats.peak>.15 && audioStats.peak<=.285 && audioStats.calmPeak<audioStats.peak);
+  assert.ok(audioStats.kicks.every(rms=>rms>.07));
+  assert.ok(audioStats.offbeat>audioStats.gap*2);
+  assert.ok(audioStats.phraseDifference>.02);
+  if (wav) await writeFile(process.env.HARD_DANCE_WAV,Buffer.from(wav));
+  console.log('Hard Dance native PCM',JSON.stringify({...audioStats,kicks:[Math.min(...audioStats.kicks),Math.max(...audioStats.kicks)]}));
   await page.getByRole('button', {name:'Saltar paso'}).click();
   await activeAudio(3);
   assert.equal(await page.locator('#phase').textContent(), 'Descanso');
@@ -366,7 +404,7 @@ try {
     await demoPage.locator('#board').check();
     await demoPage.locator('#start').click();
     const figure = demoPage.locator('#exercise-demo');
-    await figure.locator('svg.demo-frontal').waitFor();
+    await figure.locator('svg[data-exercise=warm]').waitFor();
     await capture('marcha');
     const skip = demoPage.locator('#skip');
     await skip.click();
