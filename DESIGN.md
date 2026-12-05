@@ -5,3 +5,9 @@
 - **Móvil:** una columna que crece hasta 620 px. Controles de 46 px o más, texto de sistema, foco visible, teclado y etiquetas nativas. El reloj no se anuncia cada segundo; se anuncia el cambio de paso.
 - **Ritmo:** no hay objetivos de repeticiones ni obligación de acabar. Pausar o saltar está siempre disponible. Al ocultar la web el reloj se pausa para que no se pierdan pasos. No se reproduce sonido ni se usa vibración.
 - **Sin aparatos obligatorios:** Suave evita el suelo y ofrece apoyos estables. Estándar permite la variante de tabla si sus agarres están bien sujetos y su manual lo permite. Sin tabla, la alternativa de empuje es pared o encimera fija.
+
+## Demostraciones, música y progreso
+
+- [Medios durante la sesión](docs/specs/2026-12-05-workout-media-design.md): dibujos SVG con aparatos cuando proceda, texto siempre visible, pausa independiente y preferencia de movimiento reducido. La música instrumental no se inicia sin permiso y comparte el estado del temporizador.
+- [Progreso local](docs/specs/2026-12-05-workout-history-design.md): minutos del temporizador y hasta siete días de barras con cifras legibles. Las kcal requieren peso opcional y no miden el esfuerzo. Los datos se borran desde «Mi progreso»; no se guardan en la nube.
+- El service worker mantiene HTML y recursos de una misma versión. La actualización entra al cerrar las pestañas de la aplicación y volver a abrirla, sin recargar una sesión en curso.

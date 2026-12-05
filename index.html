@@ -54,10 +54,33 @@
           <label class="board-toggle"><input type="checkbox" id="board" aria-describedby="board-help" disabled><span><b>Usar tabla de flexiones</b><small id="board-help">Opcional · elige Estándar para usarla</small></span></label>
           <span class="optional" aria-hidden="true">OPCIONAL</span>
         </div>
+        <div class="board-row media-setting">
+          <label class="board-toggle"><input type="checkbox" id="music" aria-describedby="music-help"><span><b>Música de fondo</b><small id="music-help">Opcional · instrumental, sin conexión</small></span></label>
+        </div>
+        <div class="weight-row">
+          <label for="weight"><b>Peso en kg</b> <span class="caption">(opcional)</span></label>
+          <input type="number" id="weight" inputmode="decimal" min="1" max="500" step="any" aria-describedby="weight-help" placeholder="Ej. 70" autocomplete="off">
+          <small id="weight-help">Solo para estimar kcal en esta sesión. El peso no se guarda.</small>
+        </div>
         <button type="button" class="primary" id="start">Empezar 5 min <span aria-hidden="true">→</span></button>
         <p class="caption"><span aria-hidden="true">◴</span> Incluye calentamiento, descansos y vuelta a la calma</p>
       </section>
 
+      <details class="panel info" id="history-panel">
+        <summary>Mi progreso</summary>
+        <p>Tu historial se guarda solo en este navegador. Si borras sus datos, se perderá.</p>
+        <p class="history-status" id="history-status" role="status"></p>
+        <div id="history-data" hidden>
+          <h3>Últimos 7 días</h3>
+          <p id="week-total"></p>
+          <ul class="week-chart" id="week-chart" aria-label="Tiempo de entrenamiento por día"></ul>
+          <h3>Entrenamientos</h3>
+          <ul id="history-list" class="history-list"></ul>
+          <button type="button" class="quiet" id="history-more" hidden>Ver más entrenamientos</button>
+          <p class="caption">Las kcal son una estimación del gasto de la actividad, no una medición.</p>
+          <button type="button" class="quiet" id="history-clear">Borrar historial</button>
+        </div>
+      </details>
       <details class="panel info">
         <summary>¿Qué ejercicios voy a hacer?</summary>
         <ul id="preview"></ul>
@@ -79,11 +102,31 @@
       <progress id="progress" value="0" max="300" aria-label="Progreso de la sesión"></progress>
       <p class="phase" id="phase">Preparación</p>
       <h1 id="exercise" tabindex="-1">Calienta poco a poco</h1>
-      <div class="timer" role="timer" aria-label="Tiempo de este paso" id="timer">0:45</div>
-      <p class="time-caption" id="time-caption">Tiempo de este paso</p>
+      <div class="session-main">
+        <div class="clock-display">
+          <div class="timer" role="timer" aria-label="Tiempo de este paso" id="timer">0:45</div>
+          <p class="time-caption" id="time-caption">Tiempo de este paso</p>
+        </div>
+        <figure id="exercise-demo" class="exercise-demo" hidden>
+          <svg viewBox="0 0 248 166" aria-hidden="true">
+            <path class="demo-ground" d="M25 153H223"/>
+            <path class="demo-equipment"/>
+            <g class="demo-person">
+              <polyline class="demo-far"/><polyline class="demo-far"/><polyline/><polyline/><polyline/>
+              <circle r="10"/>
+            </g>
+          </svg>
+          <figcaption>Demostración · ve a tu ritmo</figcaption>
+        </figure>
+      </div>
       <p class="instruction" id="instruction"></p>
       <p class="notice" id="caution"></p>
       <div class="session-buttons"><button type="button" class="primary" id="pause">Pausar</button><button type="button" class="quiet" id="skip">Saltar paso</button></div>
+      <div class="media-controls">
+        <button type="button" class="quiet" id="motion-toggle">Pausar animación</button>
+        <label class="board-toggle"><input type="checkbox" id="session-music"><b>Música</b></label>
+      </div>
+      <p class="caption audio-status" id="music-status" role="status"></p>
       <p id="next" class="next"></p>
       <span class="sr-only" aria-live="polite" id="announcement"></span>
     </section>
@@ -92,9 +135,15 @@
       <span class="step-number" aria-hidden="true">✓</span>
       <h1 id="finished-title" tabindex="-1">Sesión terminada</h1>
       <p id="finished-message">Has llegado al final. Respira con calma y tómate un momento antes de seguir con tu día.</p>
+      <p class="notice" id="workout-result" hidden></p>
       <button type="button" class="primary" id="restart">Volver a las rutinas</button>
     </section>
 
+    <dialog id="history-dialog" aria-labelledby="history-delete-title">
+      <h2 id="history-delete-title">¿Borrar todo tu historial?</h2>
+      <p>Se eliminarán los entrenamientos guardados en este navegador. No se puede deshacer.</p>
+      <form method="dialog" class="session-buttons"><button value="cancel" class="quiet" autofocus>Cancelar</button><button value="clear" class="primary">Borrar historial</button></form>
+    </dialog>
     <dialog id="exit-dialog" aria-labelledby="exit-title">
       <h2 id="exit-title">¿Terminar la sesión?</h2>
       <p>Puedes volver a las rutinas o continuar por donde ibas.</p>

@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createMusic } from '../music.js';
+
+function fixture() {
+  const sources = [];
+  let context;
+  class AudioContext {
+    sampleRate = 8000;
+    state = 'suspended';
+    currentTime = 0;
+    destination = {};
+    constructor() { context = this; }
+    resume() { this.state = 'running'; return Promise.resolve(); }
+    suspend() { this.state = 'suspended'; return Promise.resolve(); }
+    createBuffer(_channels, frames, rate) {
+      this.samples = new Float32Array(frames);
+      return { duration: frames / rate, getChannelData: () => this.samples };
+    }
+    createBufferSource() {
+      const source = {
+        stopped: false, connected: false, offset: null,
+        connect() { this.connected = true; },
+        disconnect() { this.connected = false; },
+        start(_when, offset) { this.offset = offset; },
+        stop() { this.stopped = true; }
+      };
+      sources.push(source);
+      return source;
+    }
+  }
+  return { music: createMusic(AudioContext), sources, get context() { return context; } };
+}
+
+test('music is silent and lazy until play, then produces a repeatable quiet beat', async () => {
+  const first = fixture();
+  const { music, sources } = first;
+  assert.equal(first.context, undefined);
+  const second = fixture();
+  assert.equal(await music.play(), true);
+  assert.equal(sources[0].loop, true);
+  assert.equal(await music.play(), true);
+  assert.equal(sources.length, 1);
+  assert.equal(await second.music.play(), true);
+  const samples = second.context.samples;
+  assert.deepEqual(samples, first.context.samples);
+  assert.equal(samples[0], 0);
+  assert.ok(samples.some(value => Math.abs(value) > 0.05));
+  assert.ok(samples.every(value => Number.isFinite(value) && Math.abs(value) < 0.32));
+});
+test('pause disconnects sound; resume preserves position and stop resets it', async () => {
+  const f = fixture();
+  await f.music.play();
+  f.context.currentTime = 2;
+  f.music.pause();
+  assert.equal(f.sources[0].connected, false);
+  assert.equal(f.context.state, 'suspended');
+  await f.music.play();
+  assert.equal(f.sources[1].offset, 2);
+  f.music.stop();
+  assert.equal(f.sources[1].stopped, true);
+  await f.music.play();
+  assert.equal(f.sources[2].offset, 0);
+});
+test('missing or blocked audio safely returns false', async () => {
+  assert.equal(await createMusic(null).play(), false);
+  const music = createMusic(class { resume() { return Promise.reject(Error('blocked')); } });
+  assert.equal(await music.play(), false);
+});
+test('pause before playback settles prevents late sound', async () => {
+  const f = fixture();
+  const play = f.music.play();
+  f.music.pause();
+  assert.equal(await play, false);
+  assert.equal(f.sources.length, 0);
+});
+test('play queues resume after a just-requested suspend', async () => {
+  const f = fixture();
+  await f.music.play();
+  let pending = Promise.resolve();
+  f.context.suspend = () => (pending = pending.then(() => {
+    f.context.state = 'suspended';
+  }));
+  f.context.resume = () => (pending = pending.then(() => {
+    f.context.state = 'running';
+  }));
+  f.music.pause();
+  assert.equal(f.context.state, 'running');
+  assert.equal(await f.music.play(), true);
+  assert.equal(f.context.state, 'running');
+  assert.equal(f.sources.length, 2);
+});
