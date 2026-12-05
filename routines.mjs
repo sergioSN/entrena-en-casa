@@ -5,6 +5,19 @@
 export const FOCUSES = Object.freeze({full:'Cuerpo completo',legs:'Piernas y glúteos',upper:'Brazos, pecho y abdomen'});
 export const DURATIONS = Object.freeze([5, 15, 30]);
 
+// @linked docs/specs/2026-12-05-higher-levels-design.md
+const standardMet = 3.8;
+export const LEVELS = Object.freeze({
+  gentle: {label:'Suave', description:'De pie y sin saltos', board:false, workMet:2.8, core:false},
+  standard: {label:'Estándar', description:'Fuerza y ritmo · saltos opcionales', board:true, workMet:standardMet, core:true, push:'incline'},
+  intense: {label:'Intenso', description:'Descensos lentos y pausas', board:true, workMet:standardMet, core:true, push:'push-knees', boardPush:'board-tempo'},
+  advanced: {label:'Avanzado', description:'Más palanca y carga asimétrica', board:true, workMet:standardMet, core:true, push:'push-floor', boardPush:'board-tempo'},
+});
+
+export function levelAllowsBoard(level, focus) {
+  return Object.hasOwn(LEVELS,level) && LEVELS[level].board && focus !== 'legs';
+}
+
 const entry = (title, area, instructions, caution) => ({title, area, instructions, caution});
 const moves = {
   warm: entry('Calienta poco a poco', 'Preparación', 'Marcha suave en el sitio. Añade movimientos cómodos de hombros y brazos.', 'Empieza despacio y sube el ritmo solo si te encuentras bien.'),
@@ -33,6 +46,16 @@ const moves = {
   deadbug: {...entry('Bicho muerto alterno', 'Abdomen', 'Túmbate boca arriba con brazos arriba y rodillas flexionadas. Baja un brazo y el talón contrario, vuelve y cambia de lado.', 'Exhala al bajar. Limita el recorrido para que la zona lumbar no se arquee.'), spoken:'Bicho muerto. Baja un brazo y el talón contrario. Cambia de lado sin arquear la espalda.'},
   sideplank: {...entry('Plancha lateral con rodillas', 'Abdomen', 'De lado, apoya el antebrazo bajo el hombro y dobla las rodillas. Eleva la cadera y mantén el cuerpo alineado, respirando.', 'Cambia de lado a mitad del bloque cuando puedas. Baja la cadera y descansa si pierdes la postura.'), spoken:'Plancha lateral con rodillas. Eleva la cadera y respira. Cambia de lado a mitad del bloque.'},
 
+  'squat-tempo': {...entry('Sentadilla lenta con pausa','Piernas','Baja en tres tiempos con los pies firmes. Haz una pausa breve en un rango cómodo y sube sin impulso.','Acorta el recorrido o haz una sentadilla normal.'),spoken:'Sentadilla lenta. Baja en tres tiempos, haz una pausa corta y sube sin impulso.'},
+  'lunge-pause': {...entry('Zancada atrás con pausa','Piernas','Da un paso atrás y detente un instante abajo, con la rodilla delantera hacia los dedos. Vuelve y alterna.','Acorta el paso y apóyate con una mano en la pared si hace falta.'),spoken:'Zancada atrás. Haz una pausa breve abajo, vuelve y cambia de pierna.'},
+  'bridge-hold': {...entry('Puente con pausa','Cadera','Con ambos pies firmes, sube la cadera sin arquear la espalda. Mantén dos tiempos y baja despacio.','Haz una elevación pequeña si pierdes el control.'),spoken:'Puente con pausa. Sube la cadera, mantén dos tiempos y baja despacio.'},
+  'bridge-offset': {...entry('Puente con pies escalonados','Cadera','Adelanta un pie un poco. Mantén ambos apoyados y carga algo más el pie cercano. Sube sin girar la pelvis. Cambia a mitad.','Junta los apoyos en paralelo para volver al puente bilateral.'),spoken:'Puente con pies escalonados. Carga algo más el pie cercano. Cambia de lado a mitad.'},
+  'push-knees': {...entry('Flexión lenta con rodillas','Empuje','Apoya manos y rodillas. Mantén hombros, cadera y rodillas alineados y baja despacio con los codos en diagonal.','Acorta el descenso o cambia a flexiones en pared.'),spoken:'Flexión lenta con rodillas. Mantén el tronco alineado y baja con los codos en diagonal.'},
+  'push-floor': {...entry('Flexión de suelo con pausa','Empuje','Alínea hombros, cadera y talones. Baja con control, haz una pausa breve y empuja sin hundir la cadera.','Apoya las rodillas o cambia a flexiones en pared para reducir la carga.'),spoken:'Flexión de suelo. Baja con control, pausa un instante y empuja. Puedes apoyar las rodillas.'},
+  'board-tempo': {...entry('Flexión lenta con tabla','Empuje · tabla opcional','Comprueba la tabla en suelo firme y monta los agarres simétricos que admite el manual. Baja despacio y haz una pausa breve.','Apoya las rodillas si lo necesitas. Alternativa sin tabla: flexiones en pared.'),spoken:'Flexión lenta con tabla. Asegura los agarres, baja despacio y haz una pausa breve.'},
+  'bird-hold': {...entry('Brazo y pierna contrarios con pausa','Estabilidad del tronco','A cuatro apoyos, alarga el brazo y la pierna contrarios. Mantén dos tiempos sin girar el tronco. Vuelve y alterna.','Mueve solo un brazo o una pierna si pierdes el equilibrio.'),spoken:'Brazo y pierna contrarios. Mantén dos tiempos sin girar el tronco y cambia de lado.'},
+  'deadbug-long': {...entry('Bicho muerto de palanca larga','Abdomen','Alarga brazo y pierna contrarios por encima del suelo, exhalando al alejarte. Cambia de lado sin arquear la zona lumbar.','Dobla más la rodilla y acerca el talón para acortar la palanca.'),spoken:'Bicho muerto de palanca larga. Alarga brazo y pierna contrarios sin arquear la espalda.'},
+
 };
 
 const settings = {
@@ -58,6 +81,29 @@ function circuit(level, focus, variant, push) {
   return alternate ? ['squat',push,'lunge','stepjack','burpee','hinge','bird'] : ['squat',push,'lunge','jack','burpee','bridge','side'];
 }
 
+function higherCircuit(level, focus, alternate, push) {
+  if (level === 'intense') {
+    if (focus === 'legs') return alternate
+      ? ['lunge-pause','hinge','bridge-hold','heel','squat-tempo','side']
+      : ['squat-tempo','lunge-pause','bridge','stepjack','hinge','hip'];
+    if (focus === 'upper') return alternate
+      ? [push,'deadbug','sideplank','clasp','bird-hold','reach']
+      : [push,'bird-hold','plank','reach','deadbug','sideplank'];
+    return alternate
+      ? ['lunge-pause',push,'bridge-hold','stepjack','squat-tempo','hinge','bird-hold']
+      : ['squat-tempo',push,'lunge-pause','bird-hold','bridge-hold','burpee','side'];
+  }
+  if (focus === 'legs') return alternate
+    ? ['bridge-offset','lunge-pause','heel','hinge','squat-tempo','side']
+    : ['lunge-pause','bridge-offset','squat-tempo','bridge-hold','hip','stepjack'];
+  if (focus === 'upper') return alternate
+    ? [push,'bird-hold','sideplank','brace','deadbug-long','clasp']
+    : [push,'deadbug-long','plank','bird-hold','sideplank','reach'];
+  return alternate
+    ? ['bridge-offset',push,'squat-tempo','bird-hold','lunge-pause','stepjack','hinge']
+    : ['lunge-pause',push,'bridge-hold','squat-tempo','bridge-offset','bird-hold','burpee'];
+}
+
 const fullCore = {
   5:['plank'],
   15:['deadbug','plank'],
@@ -67,15 +113,18 @@ const fullCore = {
 export function buildRoutine(minutes, {level = 'gentle', board = false, focus = 'full', variant = 'a'} = {}) {
   const format = settings[minutes];
   if (!DURATIONS.includes(minutes) || !format) throw new RangeError('Duración no disponible');
-  if (level !== 'gentle' && level !== 'standard') throw new RangeError('Nivel no disponible');
+  if (!Object.hasOwn(LEVELS,level)) throw new RangeError('Nivel no disponible');
   if (!Object.hasOwn(FOCUSES, focus)) throw new RangeError('Zona no disponible');
   if (variant !== 'a' && variant !== 'b') throw new RangeError('Circuito no disponible');
-  const push = level === 'gentle' ? 'wall' : board ? 'board' : 'incline';
-  const sequence = circuit(level,focus,variant,push);
-  const core = focus === 'full' && level === 'standard' ? fullCore[minutes] : [];
+  const details = LEVELS[level];
+  const push = board && levelAllowsBoard(level,focus) ? details.boardPush ?? 'board' : details.push ?? 'wall';
+  const progressive = level === 'intense' || level === 'advanced';
+  const sequence = progressive ? higherCircuit(level,focus,variant === 'b',push) : circuit(level,focus,variant,push);
+  const core = focus === 'full' && details.core ? fullCore[minutes].map(key =>
+    level === 'advanced' && key === 'deadbug' ? 'deadbug-long' : key) : [];
   const count = format.rounds * format.count - core.length;
   // Five-minute A/B prefixes must differ as well as the longer circuits.
-  const pool = minutes === 5 && core.length && variant === 'b'
+  const pool = minutes === 5 && level === 'standard' && core.length && variant === 'b'
     ? [sequence[0],sequence[1],'stepjack'] : sequence.slice(0,core.length ? sequence.length : format.count);
   const exercises = [...Array.from({length:count}, (_, index) => pool[index % pool.length]), ...core];
   const step = (key, kind, seconds, round = 0) => ({...moves[key], key, kind, seconds, round});

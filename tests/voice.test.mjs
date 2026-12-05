@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile, readdir } from 'node:fs/promises';
-import { buildRoutine, DURATIONS, FOCUSES } from '../routines.mjs';
+import { buildRoutine, DURATIONS, FOCUSES, LEVELS } from '../routines.mjs';
 import { buildTreadmill } from '../treadmill.mjs';
 import { clipForStep, createVoice, describeStep, extraClips } from '../voice.mjs';
 
@@ -28,7 +28,7 @@ const successful = {ok:true,arrayBuffer:async()=>new ArrayBuffer(12)};
 test('VO-1: every routine cue has a local clip and the worker names every file', async () => {
   const clips = new Set(Object.keys(extraClips));
   for (const minutes of DURATIONS) for (const focus of Object.keys(FOCUSES)) {
-    for (const level of ['gentle','standard']) for (const board of [false,true]) for (const variant of ['a','b']) {
+    for (const level of Object.keys(LEVELS)) for (const board of [false,true]) for (const variant of ['a','b']) {
       for (const step of buildRoutine(minutes,{level,board,focus,variant})) {
         clips.add(clipForStep(step));
         assert.doesNotMatch(describeStep(step),/undefined/);
@@ -41,7 +41,7 @@ test('VO-1: every routine cue has a local clip and the worker names every file',
     assert.doesNotMatch(describeStep(step),/undefined/);
   }
   const files = await readdir(new URL('../voice-audio/',import.meta.url));
-  assert.equal(clips.size,33);
+  assert.equal(clips.size,42);
   assert.deepEqual(files.filter(file=>file.endsWith('.mp3')).sort(),[...clips].map(clip=>clip+'.mp3').sort());
   const worker = await readFile(new URL('../sw.js',import.meta.url),'utf8');
   for (const clip of clips) assert.ok(worker.includes(`'${clip}'`),clip);

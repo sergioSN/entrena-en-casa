@@ -10,3 +10,5 @@ El usuario pidió ver lo entrenado, su evolución y una estimación del gasto. N
 Dot decide la presentación y la integración; Sergio conserva las decisiones de ampliación (por ejemplo, exportación o sincronización). No hay decisiones bloqueantes.
 
 En v12 las sesiones de cinta añaden el campo opcional `activity: "treadmill"` a sus entradas v1 y registran únicamente tiempo, con kcal nulas. [Criterio CIN-4](2026-12-05-treadmill-design.md)
+
+Desde v18, Intenso y Avanzado usan los mismos 3,8 MET de ejercicio que Estándar. La etiqueta de dificultad no modifica los registros existentes. [Diseño y pruebas de niveles](2026-12-05-higher-levels-design.md).

@@ -1,5 +1,5 @@
 // @linked docs/specs/2026-12-05-entrena-en-casa-design.md
-import { asClock, buildRoutine, FOCUSES } from './routines.mjs';
+import { asClock, buildRoutine, FOCUSES, LEVELS, levelAllowsBoard } from './routines.mjs';
 import { SessionClock } from './timer.mjs';
 // @linked docs/specs/2026-12-05-treadmill-design.md
 import { buildTreadmill } from './treadmill.mjs';
@@ -158,6 +158,13 @@ function selectRoutine({minutes: duration, focus}) {
 
 // @linked docs/specs/2026-12-05-default-music-design.md
 // @linked docs/specs/2026-12-05-calisthenics-design.md
+// @linked docs/specs/2026-12-05-higher-levels-design.md
+for (const [value,{label}] of Object.entries(LEVELS)) {
+  const choice = $('level-choice').content.firstElementChild.cloneNode(true);
+  choice.querySelector('input').value = value;
+  choice.querySelector('b').textContent = label;
+  $('route-level').insertBefore(choice,$('level-description'));
+}
 const initialSettings = loadSettings(storage);
 let variant = initialSettings.variant ?? 'a';
 let musicExplicit = initialSettings.musicExplicit === true;
@@ -377,6 +384,7 @@ function presentRoute(next, moveFocus = true) {
   $('route-back').textContent = plan ? 'Volver a Ejercicios' : 'Volver a elegir';
   $('route-focus').hidden = treadmillMode || plan;
   $('route-level').hidden = treadmillMode;
+  $('level-guidance').hidden = treadmillMode;
   $('route-duration').hidden = plan;
   $('settings-panel').hidden = picker;
   if (previous !== route) $('settings-panel').open = false;
@@ -466,10 +474,11 @@ function updateSelection() {
   $('plan-prepared').textContent = preparedPlan
     ? `Sesión ${preparedPlan.index + 1} de ${PLAN.length} · ${preparedPlan.index} completadas · ${FOCUSES[focus]} · ${minutes} min`
     : '';
-  board.disabled = level === 'gentle' || focus === 'legs';
+  $('level-description').textContent = LEVELS[level].description;
+  board.disabled = !levelAllowsBoard(level,focus);
   if (board.disabled) board.checked = false;
   $('board-help').textContent = focus === 'legs' ? 'Esta rutina no incluye flexiones' : board.disabled
-    ? 'Opcional · elige Estándar para usarla'
+    ? 'Opcional · disponible desde Estándar'
     : 'Úsala solo si tienes una tabla estable y sus agarres';
   const activeVariant = preparedPlan ? 'a' : variant;
   $('change-routine').disabled = Boolean(preparedPlan);
@@ -482,7 +491,7 @@ function updateSelection() {
     item.textContent = name;
     return item;
   }));
-  $('selection-summary').textContent = [FOCUSES[focus], level === 'gentle' ? 'Suave' : 'Estándar', board.checked && 'Con tabla', $('music').checked && 'Con música'].filter(Boolean).join(' · ');
+  $('selection-summary').textContent = [FOCUSES[focus], LEVELS[level].label, board.checked && 'Con tabla', $('music').checked && 'Con música'].filter(Boolean).join(' · ');
   $('start').firstChild.nodeValue = `Empezar ${minutes} min `;
 }
 
