@@ -1,6 +1,11 @@
 // @linked docs/specs/2026-12-05-entrena-en-casa-design.md
 import { asClock, buildRoutine } from './routines.mjs';
 import { SessionClock } from './timer.mjs';
+// @linked docs/specs/2026-12-05-workout-media-design.md
+import { createDemo } from './motion.mjs';
+import { createMusic } from './music.js';
+// @linked docs/specs/2026-12-05-workout-history-design.md
+import { clearHistory, estimateCalories, loadHistory, saveWorkout, weekSummary } from './history.mjs';
 
 const $ = id => document.getElementById(id);
 const setup = $('setup'), session = $('session'), finished = $('finished');
@@ -8,6 +13,112 @@ const board = $('board'), dialog = $('exit-dialog');
 const phaseNames = {warm: 'Calentamiento', work: 'Ejercicio', rest: 'Descanso', cool: 'Vuelta a la calma'};
 let steps = [], minutes = 5, clock, interval, lastIndex = -1;
 let interrupted = false, resumeAfterDialog = false, deferredInstall;
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+let motionOverride, audioRequest = 0, workout, historyLimit = 12;
+const demo = createDemo($('exercise-demo').querySelector('svg'));
+const music = createMusic();
+let storage;
+try { storage = window.localStorage; } catch { /* Private or restricted storage. */ }
+
+function updateMotion() {
+  const enabled = motionOverride ?? !motionPreference.matches;
+  const label = enabled ? 'Pausar animación' : 'Animar ejercicio';
+  if ($('motion-toggle').textContent !== label) $('motion-toggle').textContent = label;
+  demo.setPlaying(enabled && !document.hidden && clock?.status === 'running');
+}
+
+function quietMusic(reset = false) {
+  audioRequest++;
+  if (reset) music.stop();
+  else music.pause();
+  $('music-status').textContent = '';
+}
+
+async function startMusic() {
+  if (!$('session-music').checked || clock?.status !== 'running' || document.hidden) return;
+  const request = ++audioRequest;
+  $('music-status').textContent = '';
+  const playing = await music.play();
+  if (request === audioRequest && !playing) {
+    $('session-music').checked = $('music').checked = false;
+    $('music-status').textContent = 'No se pudo reproducir la música. Puedes seguir entrenando sin ella.';
+  }
+}
+
+function timeLabel(seconds) {
+  const min = Math.floor(seconds / 60);
+  const sec = seconds % 60;
+  return !min ? `${sec} s` : sec ? `${min} min ${sec} s` : `${min} min`;
+}
+
+const weekday = new Intl.DateTimeFormat('es-ES', {weekday:'short'});
+const longDay = new Intl.DateTimeFormat('es-ES', {day:'numeric', month:'short', year:'numeric'});
+const shortDay = new Intl.DateTimeFormat('es-ES', {day:'numeric', month:'long'});
+const asDay = entry => new Date(entry.date + 'T12:00:00');
+
+function renderHistory(message = '') {
+  const rows = loadHistory(storage);
+  $('history-data').hidden = !rows.length;
+  $('history-status').textContent = message || (!rows.length
+    ? 'Aún no tienes entrenamientos guardados.' : '');
+  if (!rows.length) {
+    $('week-chart').replaceChildren();
+    $('history-list').replaceChildren();
+    return;
+  }
+  const week = weekSummary(rows);
+  const max = Math.max(1, ...week.map(day => day.seconds));
+  const sum = week.reduce((total, day) => ({seconds: total.seconds + day.seconds,
+    sessions: total.sessions + day.sessions}), {seconds:0, sessions:0});
+  $('week-total').textContent = `${timeLabel(sum.seconds)} · ${sum.sessions} ${sum.sessions === 1 ? 'sesión' : 'sesiones'}`;
+  $('week-chart').replaceChildren(...week.map(day => {
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = weekday.format(asDay(day)).replace('.', '');
+    label.title = shortDay.format(asDay(day));
+    const track = document.createElement('span');
+    track.className = 'chart-track';
+    track.setAttribute('aria-hidden', 'true');
+    const bar = document.createElement('span');
+    bar.className = 'chart-bar';
+    bar.style.width = `${day.seconds / max * 100}%`;
+    track.append(bar);
+    const value = document.createElement('span');
+    value.className = 'chart-value';
+    value.textContent = timeLabel(day.seconds);
+    row.append(label, track, value);
+    return row;
+  }));
+  $('history-list').replaceChildren(...rows.slice(0, historyLimit).map(entry => {
+    const row = document.createElement('li');
+    const date = document.createElement('time');
+    const details = document.createElement('span');
+    date.dateTime = entry.date;
+    date.textContent = longDay.format(asDay(entry));
+    details.textContent = timeLabel(entry.seconds) + (entry.kcal == null ? '' : ` · ${entry.kcal} kcal est.`);
+    row.append(date, details);
+    return row;
+  }));
+  $('history-more').hidden = rows.length <= historyLimit;
+}
+
+function recordWorkout() {
+  if (!workout) return;
+  const {level, weight} = workout;
+  workout = null;
+  $('weight').value = '';
+  const secondsByKind = clock.elapsedByKind();
+  const elapsed = Math.floor(Object.values(secondsByKind).reduce((sum, value) => sum + value, 0));
+  const result = $('workout-result');
+  result.hidden = elapsed < 1;
+  if (elapsed < 1) return;
+  const kcal = estimateCalories({secondsByKind, level, weight});
+  const saved = saveWorkout(storage, {date:new Date(), seconds:elapsed, kcal});
+  const feedback = saved ? 'Entrenamiento guardado.' : 'El navegador no pudo guardar este entrenamiento.';
+  result.textContent = `${timeLabel(elapsed)}${kcal == null ? '' : ` · ${kcal} kcal estimadas`}. ${feedback}`;
+  renderHistory(saved ? '' : feedback);
+  return feedback;
+}
 
 function updateSelection() {
   minutes = Number(document.querySelector('input[name=minutes]:checked').value);
@@ -36,6 +147,9 @@ function show(view, heading) {
 function render(value) {
   if (value.status === 'finished') {
     stopTicker();
+    demo.setPlaying(false);
+    quietMusic(true);
+    recordWorkout();
     show(finished, $('finished-title'));
     return;
   }
@@ -52,11 +166,14 @@ function render(value) {
     $('session-label').textContent = `${minutes} MIN · PASO ${index + 1} DE ${steps.length}`;
     $('phase').textContent = phaseNames[step.kind];
     $('exercise').textContent = step.title;
+    const visible = demo.select(step.key);
+    $('exercise-demo').hidden = $('motion-toggle').hidden = !visible;
     $('instruction').textContent = step.instructions;
     $('caution').textContent = step.caution;
     $('next').textContent = steps[index + 1] ? `Después: ${steps[index + 1].title}` : 'Último paso de la sesión';
     $('announcement').textContent = `${phaseNames[step.kind]}: ${step.title}`;
   }
+  updateMotion();
 }
 
 function stopTicker() {
@@ -71,16 +188,23 @@ function pauseClock(fromHidden = false) {
   interrupted = fromHidden;
   render(clock.pause());
   stopTicker();
+  quietMusic();
 }
 
 document.querySelectorAll('input[name=minutes], input[name=level], #board').forEach(el => el.addEventListener('change', updateSelection));
 $('start').addEventListener('click', () => {
+  const weight = $('weight');
+  if (weight.value !== '' && !weight.reportValidity()) return;
+  workout = {level:document.querySelector('input[name=level]:checked').value, weight:weight.value};
+  $('session-music').checked = $('music').checked;
+  $('workout-result').hidden = true;
   clock = new SessionClock(steps);
   lastIndex = -1;
   interrupted = false;
   $('progress').max = minutes * 60;
   render(clock.start());
   show(session, $('exercise'));
+  void startMusic();
   startTicker();
 });
 $('pause').addEventListener('click', () => {
@@ -88,6 +212,7 @@ $('pause').addEventListener('click', () => {
   else {
     interrupted = false;
     render(clock.start());
+    void startMusic();
     startTicker();
   }
 });
@@ -102,12 +227,47 @@ $('exit').addEventListener('click', () => {
 dialog.addEventListener('close', () => {
   if (dialog.returnValue === 'exit') {
     stopTicker();
+    quietMusic(true);
+    const feedback = recordWorkout();
+    if (feedback) {
+      $('history-panel').open = true;
+      $('history-status').textContent = feedback;
+    }
     show(setup, $('headline'));
   } else if (resumeAfterDialog) {
     render(clock.start());
+    void startMusic();
     startTicker();
   }
 });
+$('motion-toggle').addEventListener('click', () => {
+  motionOverride = !(motionOverride ?? !motionPreference.matches);
+  updateMotion();
+});
+motionPreference.addEventListener('change', updateMotion);
+$('session-music').addEventListener('change', () => {
+  $('music').checked = $('session-music').checked;
+  if ($('session-music').checked) void startMusic();
+  else quietMusic();
+});
+$('history-more').addEventListener('click', () => {
+  historyLimit += 12;
+  renderHistory();
+});
+const historyDialog = $('history-dialog');
+$('history-clear').addEventListener('click', () => {
+  historyDialog.returnValue = 'cancel';
+  historyDialog.showModal();
+});
+historyDialog.addEventListener('close', () => {
+  if (historyDialog.returnValue !== 'clear') return;
+  const cleared = clearHistory(storage);
+  historyLimit = 12;
+  renderHistory(cleared ? 'Historial borrado.' : 'No se pudo borrar el historial.');
+  if (cleared) $('history-panel').querySelector('summary').focus();
+});
+window.addEventListener('storage', renderHistory.bind(null, ''));
+renderHistory();
 $('restart').addEventListener('click', () => show(setup, $('headline')));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && !session.hidden && clock?.status === 'running') pauseClock(true);

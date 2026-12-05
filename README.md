@@ -5,6 +5,9 @@ PWA estática en español para hacer sesiones de **5, 15 o 30 minutos sin pesas*
 - **Suave**: ejercicios de pie o con apoyo de pared o silla estable.
 - **Estándar**: añade movimientos de suelo y permite activar una **tabla de flexiones opcional**, compatible con el estilo de las tablas Crivit. Usa solo las posiciones y agarres previstos por tu manual. No es un producto oficial ni indica posiciones por colores.
 
+- **Durante la rutina**: demostraciones animadas a tu ritmo, con botón de pausa. Puedes activar la música instrumental antes de empezar o durante la sesión.
+- **Mi progreso**: historial y barras de los últimos 7 días en el mismo navegador. El peso es opcional, solo sirve para estimar kcal en la sesión y nunca se guarda.
+
 ## Abrir e instalar
 
 Sirve esta carpeta por HTTP en localhost o por HTTPS en la web. Para GitHub Pages no hay paso de compilación: los archivos de esta carpeta son el sitio. Todos los recursos usan rutas relativas y funciona bajo el nombre del repositorio.
@@ -19,8 +22,10 @@ node --check sw.js
 
 En Android, usa el botón «Instalar» si el navegador lo ofrece, o la opción de su menú. En Safari para iPhone, usa Compartir → Añadir a pantalla de inicio si aparece. **Abre la app una vez con conexión**, hasta que indique que el navegador ha guardado los recursos. Puedes volver a abrirla sin red desde el mismo navegador o instalación; puede dejar de hacerlo si borras sus datos.
 
-No hay registro, analítica, perfiles ni historial. La sesión actual se mantiene mientras la página siga abierta, y se pausa si pasas a otra app o pestaña. No sustituye indicaciones profesionales y puedes parar si algo no te sienta bien.
+No hay registro, analítica, perfiles ni sincronización. El historial es local y se puede borrar desde «Mi progreso». La sesión actual se mantiene mientras la página siga abierta, y se pausa si pasas a otra app o pestaña. No sustituye indicaciones profesionales y puedes parar si algo no te sienta bien.
 
 ## Proyecto
 
 [Diseño](DESIGN.md) · [Especificación y criterios](docs/specs/2026-12-05-entrena-en-casa-design.md) · [Reglas específicas](AGENTS.md). El proyecto fija una revisión del arnés común en `.harness-lock.json`. Si cambian los recursos públicos, aumenta la versión de caché en `sw.js`.
+
+[Criterios de animación y música](docs/specs/2026-12-05-workout-media-design.md) · [Criterios y cálculo del historial](docs/specs/2026-12-05-workout-history-design.md). Para ver una versión recién publicada en una instalación existente, cierra todas las pestañas de la app y vuelve a abrirla con conexión (puede hacer falta abrirla de nuevo cuando termine la descarga en segundo plano).

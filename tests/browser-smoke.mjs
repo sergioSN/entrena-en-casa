@@ -7,7 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const root = new URL('../', import.meta.url);
 const prefix = '/entrena-en-casa/';
 const files = [
-  'index.html', 'app.mjs', 'styles.css', 'routines.mjs', 'timer.mjs', 'sw.js', 'manifest.webmanifest',
+  'index.html', 'app.mjs', 'styles.css', 'routines.mjs', 'timer.mjs', 'motion.mjs', 'music.js', 'history.mjs', 'sw.js', 'manifest.webmanifest',
   'icons/app.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 const types = {html:'text/html; charset=utf-8', mjs:'text/javascript; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8', webmanifest:'application/manifest+json', svg:'image/svg+xml', png:'image/png'};
@@ -34,6 +34,25 @@ try {
   const errors = [], external = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('request', r => { if (!r.url().startsWith(url)) external.push(r.url()); });
+  await page.addInitScript(() => {
+    window.testAudio = [];
+    const Native = window.AudioContext;
+    window.AudioContext = class extends Native {
+      constructor() { super(); window.testAudio.push({context:this, sources:0, nonSilent:false, stopped:0}); }
+      createBufferSource() {
+        const source = super.createBufferSource();
+        const test = window.testAudio.find(row => row.context === this);
+        const start = source.start.bind(source), stop = source.stop.bind(source);
+        source.start = (...args) => {
+          test.sources++;
+          test.nonSilent = source.buffer.getChannelData(0).some(sample => Math.abs(sample) > .05);
+          return start(...args);
+        };
+        source.stop = (...args) => { test.stopped++; return stop(...args); };
+        return source;
+      }
+    };
+  });
   await page.goto(url);
   assert.equal(await page.title(), 'Entrena en casa');
   assert.equal(await page.locator('#board').isDisabled(), true);
@@ -47,7 +66,7 @@ try {
   await page.getByRole('button', {name:'Empezar 15 min'}).click();
   assert.equal(await page.locator('#exercise').textContent(), 'Calienta poco a poco');
   assert.equal(await page.locator('#exercise').evaluate(el => el === document.activeElement), true);
-  await page.getByRole('button', {name:'Pausar'}).click();
+  await page.getByRole('button', {name:'Pausar',exact:true}).click();
   const before = await page.locator('#timer').textContent();
   await page.waitForTimeout(1100);
   assert.equal(await page.locator('#timer').textContent(), before);
@@ -62,6 +81,7 @@ try {
   assert.equal(await page.locator('#exercise').textContent(), 'Flexiones con tabla');
   await page.getByRole('button', {name:'Terminar', exact:true}).click();
   await page.getByRole('button', {name:'Terminar sesión', exact:true}).click();
+  await page.locator('#setup').waitFor({state:'visible'});
   assert.equal(await page.locator('#setup').isVisible(), true);
   for (const width of [320,390,1280]) {
     await page.setViewportSize({width,height:844});
@@ -71,11 +91,51 @@ try {
   await page.waitForFunction(() => navigator.serviceWorker.controller != null);
   await context.setOffline(true);
   await page.reload();
+  const previous = await page.evaluate(() => JSON.parse(localStorage.getItem('entrena-en-casa:history:v1') || '[]').length);
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('#weight').fill('70');
+  assert.equal(await page.locator('#music').isChecked(), false);
   await page.getByRole('button', {name:'Empezar 5 min'}).click();
   assert.equal(await page.locator('#exercise').textContent(), 'Calienta poco a poco');
+  assert.equal(await page.evaluate(() => window.testAudio.length), 0);
+  const head = page.locator('#exercise-demo circle');
+  const pose = await head.getAttribute('cy');
+  await page.waitForTimeout(120);
+  assert.equal(await head.getAttribute('cy'), pose);
+  await page.getByRole('button', {name:'Animar ejercicio'}).click();
+  await page.waitForFunction(initial => document.querySelector('#exercise-demo circle').getAttribute('cy') !== initial, pose);
+  await page.locator('#session-music').check();
+  await page.waitForFunction(() => window.testAudio[0]?.nonSilent && window.testAudio[0].context.state === 'running');
+  await page.getByRole('button', {name:'Pausar',exact:true}).click();
+  await page.waitForFunction(() => window.testAudio[0].stopped === 1 && window.testAudio[0].context.state === 'suspended');
+  const frozen = await head.getAttribute('cy');
+  await page.waitForTimeout(200);
+  assert.equal(await head.getAttribute('cy'), frozen);
+  await page.getByRole('button', {name:'Continuar'}).click();
+  await page.waitForFunction(() => window.testAudio[0].sources === 2);
+  await page.waitForTimeout(1200);
+  await page.getByRole('button', {name:'Terminar',exact:true}).click();
+  await page.getByRole('button', {name:'Terminar sesión',exact:true}).click();
+  await page.waitForFunction(n => document.querySelectorAll('#history-list li').length === n + 1, previous);
+  assert.equal(await page.locator('#week-chart li').count(), 7);
+  const entries = await page.evaluate(() => JSON.parse(localStorage.getItem('entrena-en-casa:history:v1')));
+  assert.deepEqual(Object.keys(entries[0]).sort(), ['date','kcal','seconds']);
+  assert.ok(entries[0].seconds >= 1 && entries[0].seconds < 10 && Number.isInteger(entries[0].kcal));
+  assert.equal(await page.locator('#weight').inputValue(), '');
+  await page.reload();
+  await page.locator('#history-panel summary').click();
+  assert.equal(await page.locator('#history-list li').count(), previous + 1);
+  await page.getByRole('button', {name:'Borrar historial',exact:true}).click();
+  await page.getByRole('button', {name:'Cancelar',exact:true}).click();
+  assert.equal(await page.locator('#history-list li').count(), previous + 1);
+  await page.getByRole('button', {name:'Borrar historial',exact:true}).click();
+  await page.locator('#history-dialog').getByRole('button', {name:'Borrar historial',exact:true}).click();
+  await page.waitForFunction(() => document.getElementById('history-status').textContent === 'Historial borrado.');
+  assert.equal(await page.evaluate(() => localStorage.getItem('entrena-en-casa:history:v1')), null);
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
-  console.log('PASS mobile + desktop, keyboard selection, board, pause, skip, exit and real offline reload under subpath');
+  console.log('PASS mobile + desktop, board, reduced motion, real audio lifecycle, offline reload, local history and deletion');
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

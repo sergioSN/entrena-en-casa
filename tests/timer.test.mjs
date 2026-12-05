@@ -60,3 +60,25 @@ test('AC-2: no admite intervalos inválidos', () => {
   assert.throws(() => new SessionClock([]), TypeError);
   assert.throws(() => new SessionClock([{seconds:0}]), TypeError);
 });
+
+test('HIST-1: elapsed by phase excludes paused time, skipped remainder and repeated reads', () => {
+  let now = 0;
+  const clock = new SessionClock([
+    {kind:'warm', seconds:5}, {kind:'work', seconds:5},
+    {kind:'rest', seconds:5}, {kind:'cool', seconds:5},
+  ], () => now);
+  clock.start();
+  now = 2000;
+  clock.skip();
+  now = 4500;
+  clock.pause();
+  now = 12000;
+  assert.deepEqual(clock.elapsedByKind(), {warm:2, work:2.5});
+  clock.start();
+  now = 20000;
+  clock.tick();
+  assert.deepEqual(clock.elapsedByKind(), {warm:2, work:5, rest:5, cool:.5});
+  clock.pause();
+  clock.skip();
+  assert.deepEqual(clock.elapsedByKind(), {warm:2, work:5, rest:5, cool:.5});
+});
