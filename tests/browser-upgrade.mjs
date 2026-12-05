@@ -19,6 +19,7 @@ const v13 = '3b0fc6fe3d1f30d912c7cca4fc493d3639d010a0';
 const v14 = '40983cebbe8a108f6d546ed98be3223701767546';
 const v15 = 'dc64be7d0c78a3c87f7c17c937c80ddbea809a70';
 const v16 = '4c227e4d83f8b05a42b77d20261a9d886490d5df';
+const v17 = '4084274eae678ce1d89a527ccb3fd85779b8d1a4';
 const previousReleases = [
   '3ec4098ee7a0cbe6c459bcf639aa8ea19dc648f2',
   '5f511fb84051009b14dddabef8c3e7754b06cd22',
@@ -36,6 +37,7 @@ const previousReleases = [
   v14,
   v15,
   v16,
+  v17,
 ];
 const types = {html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webmanifest:'application/manifest+json',svg:'image/svg+xml',png:'image/png',mp3:'audio/mpeg'};
 let version, simulateNextRelease = false;
@@ -47,8 +49,8 @@ const server = createServer(async (req, res) => {
     let data = version
       ? execFileSync('git',['show', `${version}:${path}`], {cwd:root, stdio:['ignore','pipe','ignore']})
       : await readFile(new URL(path, root));
-    if (simulateNextRelease && path === 'sw.js') data = data.toString().replace("PREFIX + 'v17'", "PREFIX + 'v18'");
-    if (simulateNextRelease && path === 'index.html') data = data.toString().replace('Versión 17', 'Versión 18');
+    if (simulateNextRelease && path === 'sw.js') data = data.toString().replace("PREFIX + 'v18'", "PREFIX + 'v19'");
+    if (simulateNextRelease && path === 'index.html') data = data.toString().replace('Versión 18', 'Versión 19');
     res.writeHead(200, {'Content-Type':types[path.split('.').at(-1)], 'Cache-Control':'no-store'}).end(data);
   } catch { res.writeHead(404).end(); }
 });
@@ -59,26 +61,27 @@ try {
     version = previous;
     const context = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     const page = await context.newPage();
-    if ([v11,v12,v13,v14,v15,v16].includes(previous)) await observeAudioFiles(page);
+    if ([v11,v12,v13,v14,v15,v16,v17].includes(previous)) await observeAudioFiles(page);
     await page.goto(`http://127.0.0.1:${server.address().port}${prefix}`);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-    assert.equal(await page.locator('header #share-app').count(), [v7,v8,v9,v10,v11,v12,v13,v14,v15,v16].includes(previous) ? 1 : 0);
-    if ([v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16].includes(previous)) {
+    if (previous === v17) await enterRoute(page);
+    assert.equal(await page.locator('header #share-app').count(), [v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17].includes(previous) ? 1 : 0);
+    if ([v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17].includes(previous)) {
       await page.locator('#settings-panel > summary').click();
       await page.locator('#weight').fill('72.5');
       await page.locator('#remember-weight').check();
       await page.locator('#settings-panel > summary').click();
     }
     const previousHistory = [{date:'2026-12-05', seconds:300, kcal:null}];
-    if ([v12,v13,v14,v15,v16].includes(previous)) previousHistory.push({date:'2026-12-04', seconds:900, kcal:null, activity:'treadmill'});
+    if ([v12,v13,v14,v15,v16,v17].includes(previous)) previousHistory.push({date:'2026-12-04', seconds:900, kcal:null, activity:'treadmill'});
     await page.evaluate(rows => localStorage.setItem('entrena-en-casa:history:v1', JSON.stringify(rows)), previousHistory);
-    if ([v11,v12,v13,v14,v15,v16].includes(previous)) await page.evaluate(explicit => {
+    if ([v11,v12,v13,v14,v15,v16,v17].includes(previous)) await page.evaluate(explicit => {
       localStorage.setItem('entrena-en-casa:plan:v1', '2');
       localStorage.setItem('entrena-en-casa:settings:v1', JSON.stringify({
         minutes:15,focus:'upper',level:'standard',board:true,music:false,style:'hard',voice:false,
         ...(explicit && {musicExplicit:true}),
       }));
-    }, [v14,v15,v16].includes(previous));
+    }, [v14,v15,v16,v17].includes(previous));
     const localState = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
     const saved = await localState();
     await page.locator('#start').click();
@@ -95,29 +98,30 @@ try {
     assert.equal(await page.locator('#start').isVisible(),false);
     await enterRoute(page);
     assert.equal(await page.locator('#settings-panel > summary').isVisible(), true);
-    assert.equal(await page.getByText('Versión 17', {exact:true}).isVisible(), true);
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ['entrena-en-casa:/entrena-en-casa/:v17']);
+    assert.equal(await page.getByText('Versión 18', {exact:true}).isVisible(), true);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ['entrena-en-casa:/entrena-en-casa/:v18']);
     assert.equal(await page.locator('#plan-prepare').isVisible(), false);
     assert.equal(await page.locator('#update-app').isVisible(), false);
     assert.equal(await page.locator('header').getByRole('button', {name:'Compartir app'}).isVisible(), true);
-    if ([v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16].includes(previous)) {
+    if ([v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17].includes(previous)) {
       assert.equal(await page.locator('#weight').inputValue(), '72.5');
       assert.equal(await page.locator('#remember-weight').isChecked(), true);
     }
     await page.locator('#history-panel summary').click();
     assert.equal(await page.locator('#history-list li').count(),previousHistory.length);
-    if ([v12,v13,v14,v15,v16].includes(previous)) assert.deepEqual(await localState(), saved);
-    if ([v11,v12,v13,v14,v15,v16].includes(previous)) {
+    if ([v12,v13,v14,v15,v16,v17].includes(previous)) assert.deepEqual(await localState(), saved);
+    if ([v11,v12,v13,v14,v15,v16,v17].includes(previous)) {
       assert.equal(await page.locator('#plan-progress').evaluate(el => el.value), 2);
       assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('entrena-en-casa:history:v1'))),
         previousHistory);
       assert.match(await page.locator('#start').textContent(),/15 min/);
       assert.equal(await page.locator('#voice-enabled').isChecked(),false);
       assert.equal(await page.locator('#board').isChecked(),true);
+      assert.equal(await page.locator('input[name=level][value=standard]').isChecked(),true);
       assert.equal(await page.locator('#music-style').inputValue(),'hard');
-      assert.equal(await page.locator('#music').isChecked(),![v14,v15,v16].includes(previous));
+      assert.equal(await page.locator('#music').isChecked(),![v14,v15,v16,v17].includes(previous));
       const cached = await page.evaluate(async () => {
-        const resources = ['voice-audio/burpee.mp3','voice-audio/deadbug.mp3','treadmill.mjs','motion.mjs','stretching.mjs','voice.mjs','settings.mjs','styles.css','icons/icon-192.png',
+        const resources = ['voice-audio/push-floor.mp3','voice-audio/burpee.mp3','voice-audio/deadbug.mp3','treadmill.mjs','motion.mjs','stretching.mjs','voice.mjs','settings.mjs','styles.css','icons/icon-192.png',
           ...['warm','walk','trot','rest','cool','finish'].map(name=>`voice-audio/cinta-${name}.mp3`)];
         return !navigator.onLine && (await Promise.all(resources.map(async path => (await fetch('./'+path)).ok))).every(Boolean);
       });
@@ -134,7 +138,7 @@ try {
       assert.equal(await page.locator('#exercise-demo').isVisible(),true);
       assert.ok(await page.locator('#exercise-demo .demo-equipment').getAttribute('d'));
       assert.equal(await page.locator('#exercise-demo svg').getAttribute('data-exercise'),'cinta-walk');
-      if ([v12,v13,v14,v15,v16].includes(previous)) {
+      if ([v12,v13,v14,v15,v16,v17].includes(previous)) {
         await page.clock.install();
         await page.clock.fastForward(300500);
         const openStretch = page.getByRole('button',{name:'Estirar',exact:true});
@@ -174,8 +178,8 @@ try {
   await page.locator('#exit').click();
   await page.getByRole('button',{name:'Terminar sesión',exact:true}).click();
   await page.getByRole('button',{name:'Actualizar app'}).click();
-  await page.getByText('Versión 18',{exact:true}).waitFor();
+  await page.getByText('Versión 19',{exact:true}).waitFor();
   assert.equal(await page.locator('#update-app').isVisible(), false);
   await context.close();
-  console.log('PASS installation upgrade from v1–v16, offline stretching, treadmill and audio, preserved history, weight, settings and plan, safe update prompt');
+  console.log('PASS installation upgrade from v1–v17, offline stretching, treadmill and audio, preserved history, weight, settings and plan, safe update prompt');
 } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }

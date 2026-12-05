@@ -55,3 +55,8 @@ La sesión reutiliza la figura articulada para ilustrar marcha suave, marcha viv
 ## Circuitos de calistenia
 
 Ajustar rutina ofrece dos circuitos por zona. Estándar incorpora trabajo de fuerza, aperturas y burpee por pasos. Cuerpo completo reserva los últimos bloques activos al abdomen según la duración. Suave funciona de pie y sin saltos. El plan conserva sus objetivos y su progreso. [Diseño y pruebas](docs/specs/2026-12-05-calisthenics-design.md)
+
+
+## Dificultad progresiva
+
+Intenso añade ritmo controlado y pausas. Avanzado aumenta la palanca y ofrece carga asimétrica con apoyo. Los cuatro niveles comparten el mismo catálogo y el plan usa una dificultad temporal. La duración, los descansos y la referencia calórica de Estándar se conservan en ambos niveles nuevos. [Diseño y pruebas](docs/specs/2026-12-05-higher-levels-design.md)

@@ -182,3 +182,10 @@ dialog::backdrop{background:#172335ac}dialog h2{margin:0 0 6px}
 #route-level .choice small{font-size:.7rem}
 #route-form #plan-prepared{margin:10px 0 0}
 #route-form .treadmill-options{margin-bottom:14px}
+
+
+/* @linked docs/specs/2026-12-05-higher-levels-design.md */
+#route-level{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#route-form #route-level .choice{padding-inline:2px;font-size:.79rem}
+#level-description{grid-column:1/-1;margin:0;line-height:1.25}
+#level-guidance{margin-inline:auto;max-width:42ch}

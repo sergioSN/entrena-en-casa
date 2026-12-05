@@ -1,5 +1,8 @@
 // @linked docs/specs/2026-12-05-workout-history-design.md
 // @linked docs/specs/2026-12-05-treadmill-design.md
+// @linked docs/specs/2026-12-05-higher-levels-design.md
+import { LEVELS } from './routines.mjs';
+
 export const HISTORY_KEY = 'entrena-en-casa:history:v1';
 
 function localDateKey(date) {
@@ -87,7 +90,7 @@ export function estimateCalories({secondsByKind = {}, level, weight} = {}) {
   const kg = typeof weight === 'string' && /^\d+(?:[.,]\d+)?$/.test(weight.trim())
     ? Number(weight.trim().replace(',', '.')) : weight;
   if (!Number.isFinite(kg) || kg <= 0 || kg > 500) return null;
-  const mets = {warm: 2.3, work: level === 'standard' ? 3.8 : 2.8, rest: 1.3, cool: 2.3};
+  const mets = {warm: 2.3, work: Object.hasOwn(LEVELS,level) ? LEVELS[level].workMet : LEVELS.gentle.workMet, rest: 1.3, cool: 2.3};
   let seconds = 0;
   let metSeconds = 0;
   for (const [kind, met] of Object.entries(mets)) {

@@ -112,6 +112,38 @@ const DEMOS = {
     frame([105,131], 80, [[54,144],[46,144]], [[163,149],[157,145]], 35)),
 };
 
+// @linked docs/specs/2026-12-05-higher-levels-design.md
+function holdFrames(source, duration, held) {
+  const frames = source.frames.flatMap((pose,index) => held.includes(index) ? [pose,pose,pose] : [pose]);
+  return demo(duration,source.equipment,...frames);
+}
+
+const staggeredFeet = [[149,146],[163,146]];
+const staggeredDown = frame([112,140],-88,staggeredFeet,[[106,148],[98,146]],-90);
+const staggeredUp = frame([115,119],-123,staggeredFeet,[[106,148],[98,146]],-90);
+const floorFeet = [[62,144],[54,144]];
+const floorHands = [[156,149],[149,146]];
+const kneeHands = [[166,148],[159,146]];
+Object.assign(DEMOS,{
+  'squat-tempo':holdFrames(DEMOS.squat,6500,[1]),
+  'lunge-pause':holdFrames(DEMOS.lunge,7800,[2,6]),
+  'bridge-hold':holdFrames(DEMOS.bridge,6000,[1]),
+  'bridge-offset':demo(6500,'',staggeredDown,staggeredUp,staggeredUp,staggeredUp),
+  'board-tempo':holdFrames(DEMOS.board,6500,[1]),
+  'bird-hold':holdFrames(DEMOS.bird,7200,[1,3]),
+  'push-floor':demo(6500,'',
+    frame([110,121],64,floorFeet,floorHands,23),
+    frame([110,132],75,floorFeet,floorHands,33),
+    frame([110,132],75,floorFeet,floorHands,33)),
+  'push-knees':demo(6500,'',
+    frame([139,128],47,floorFeet,kneeHands,23),
+    frame([139,137],67,floorFeet,kneeHands,32),
+    frame([139,137],67,floorFeet,kneeHands,32)),
+  'deadbug-long':demo(5800,'',deadBase,
+    frame([110,141],-90,[[169,140],[133,105]],[[79,101],[37,128]],-80),deadBase,
+    frame([110,141],-90,[[140,108],[163,140]],[[37,128],[69,103]],-80)),
+});
+
 for (const [key, data] of Object.entries(DEMOS)) data.key = key;
 const gait = (duration, stance, stride, lift, hipHeight, lean, elbow) =>
   ({duration, equipment:'treadmill', gait:{stance,stride,lift,hipHeight,lean,elbow}});
@@ -132,8 +164,8 @@ const rad = degrees => degrees * Math.PI / 180;
 const polar = (origin, angle, length) => [origin[0] + Math.cos(rad(angle)) * length, origin[1] + Math.sin(rad(angle)) * length];
 const between = ([x,y], [u,v], ratio) => [x + (u - x) * ratio, y + (v - y) * ratio];
 const frontal = new Set(['side','clasp','jack','stepjack']);
-const alignment = new Set(['wall','incline','board','plank']);
-const lowPoses = new Set(['board','plank','bridge','bird','deadbug','sideplank']);
+const alignment = new Set(['wall','incline','board','plank','push-floor','board-tempo']);
+const lowPoses = new Set(['board','plank','bridge','bird','deadbug','sideplank','push-floor','push-knees','board-tempo','deadbug-long','bridge-hold','bridge-offset','bird-hold']);
 
 // Solve the triangle at every frame. The bend selects one side of the axis
 // from socket to contact. Keeping that side fixed prevents knee reversal.
@@ -192,7 +224,10 @@ function sampleGait({duration,gait}, elapsed) {
 export function sampleRig(data, elapsed) {
   if (data.gait) return sampleGait(data,elapsed);
   const p = controls(data, elapsed);
-  const hip = alignment.has(data.key)
+  const kneelingPush = data.key === 'push-knees';
+  const hip = kneelingPush
+    ? polar([110,147], p[2]-90, 30)
+    : alignment.has(data.key)
     ? polar(between(p.slice(3,5),p.slice(5,7),.5), p[2]-90, 58.97)
     : p.slice(0,2);
   const neck = polar(hip, p[2] - 90, 42);
@@ -213,7 +248,12 @@ export function sampleRig(data, elapsed) {
       const ankle = polar(knee,189,29);
       leg = {root:pelvis,joint:knee,end:ankle,target:ankle};
     }
-    if (data.key === 'bird') {
+    if (kneelingPush) {
+      const knee = polar(pelvis,p[2]+90,30);
+      const ankle = polar(knee,185,29);
+      leg = {root:pelvis,joint:knee,end:ankle,target:ankle};
+    }
+    if (data.key === 'bird' || data.key === 'bird-hold') {
       // Kneeling knee stays at floor height while the other leg opens back.
       const raised = (147 - foot[1]) / 37;
       const knee = polar(pelvis, 90 + 79 * raised, 30);
@@ -226,11 +266,11 @@ export function sampleRig(data, elapsed) {
       const wrist = [elbow[0]+23,149];
       arm = {root:shoulder,joint:elbow,end:wrist,target:wrist};
     }
-    if (data.key === 'plank' || data.key === 'bridge') {
+    if (data.key === 'plank' || data.key.startsWith('bridge')) {
       const y = far ? 145 : 149;
       const drop = y - shoulder[1];
       const offset = Math.sqrt(Math.max(0, 24 ** 2 - drop ** 2));
-      const elbow = [shoulder[0] + (data.key === 'bridge' ? offset : -offset), y];
+      const elbow = [shoulder[0] + (data.key.startsWith('bridge') ? offset : -offset), y];
       arm = {root:shoulder, joint:elbow, end:[elbow[0] + 23,y], target:[elbow[0] + 23,y]};
     }
     legs.push(leg);
@@ -245,6 +285,15 @@ export function samplePose(data, elapsed) {
 }
 
 const cues = {
+  'squat-tempo':'Baja despacio y haz una pausa',
+  'lunge-pause':'Pausa abajo y alterna el apoyo',
+  'bridge-hold':'Mantén arriba y baja despacio',
+  'bridge-offset':'Ambos pies apoyados, pelvis estable',
+  'board-tempo':'Agarres fijos y pausa breve',
+  'push-knees':'Alinea hombros, cadera y rodillas',
+  'push-floor':'Exhala al subir sin hundir la cadera',
+  'bird-hold':'Pausa con el tronco estable',
+  'deadbug-long':'Alarga sin arquear la espalda',
   lunge:'Paso corto atrás y rodilla alineada',
   stepjack:'Abre los brazos y conserva un apoyo',
   jack:'Salto bajo o pasos laterales',
@@ -299,8 +348,8 @@ function taper(a,b,widthA,widthB) {
 }
 
 function footwear(key, [x,y], far, front) {
-  const direction = key === 'bird' || key === 'sideplank' || (front && !far) ? -1 : 1;
-  const toe = key === 'heel' ? [far ? 125 : 135,153] : [x+direction*11,y+(key === 'bird' ? 6 : key === 'board' || key === 'plank' ? 9 : key === 'incline' ? 8 : 7)];
+  const direction = ['bird','bird-hold','push-knees','sideplank'].includes(key) || (front && !far) ? -1 : 1;
+  const toe = key === 'heel' ? [far ? 125 : 135,153] : [x+direction*11,y+(['bird','bird-hold','push-knees'].includes(key) ? 6 : ['board','plank','board-tempo','push-floor'].includes(key) ? 9 : key === 'incline' ? 8 : 7)];
   const tip = [toe[0],toe[1]-3.5];
   const heel = [x-direction*4,y+(alignment.has(key) ? 1 : 7)];
   return line([x-direction*3,y-3],[x+direction*3,y-2],[toe[0]-direction*3,tip[1]],tip,toe,heel) + 'Z';
@@ -344,7 +393,7 @@ export function createDemo(svg) {
       upperArm.setAttribute('d', taper(arm.root,sleeve,5,4));
       forearm.setAttribute('d', taper(sleeve,arm.joint,3.3,3.2) + taper(arm.joint,arm.end,3.3,2.4));
       const wristAngle = Math.atan2(arm.end[1] - arm.joint[1],arm.end[0] - arm.joint[0]) * 180 / Math.PI;
-      const palmAngle = key === 'board' || key === 'plank' || key === 'bird' ? 0 : wristAngle;
+      const palmAngle = ['board','plank','bird','board-tempo','bird-hold','push-floor','push-knees'].includes(key) ? 0 : wristAngle;
       palm.setAttribute('transform', `translate(${pair(arm.end)}) rotate(${palmAngle})`);
       thigh.setAttribute('d', taper(leg.root,leg.joint,8,5.4));
       shin.setAttribute('d', taper(leg.joint,leg.end,5.5,3.6));

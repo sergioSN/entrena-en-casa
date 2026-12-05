@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { verifyCalisthenics } from './browser-calisthenics.mjs';
+import { verifyLevels } from './browser-levels.mjs';
 import { verifyDefaultMusic } from './browser-default-music.mjs';
 import { verifyVoice } from './browser-voice.mjs';
 import { verifyStretching } from './browser-stretching.mjs';
@@ -456,6 +457,7 @@ try {
     await page.screenshot({path:process.env.UX_SCREENSHOT});
   }
   await verifyRoutes(browser, url);
+  await verifyLevels(browser, url);
   await verifyCalisthenics(browser, url);
   await verifyDefaultMusic(browser, url);
   await verifyVoice(browser, url);

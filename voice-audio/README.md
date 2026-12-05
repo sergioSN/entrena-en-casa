@@ -1,6 +1,6 @@
 # Voz incluida de Entrena en casa
 
-Los MP3 son instrucciones originales de la app sintetizadas con Piper TTS 1.4.1 y Davefx, español de España. El navegador descarga únicamente los clips estáticos de la app y el service worker los incluye en el paquete v12. El modelo y el sintetizador quedan fuera de la PWA.
+Los MP3 son instrucciones originales de la app sintetizadas con Piper TTS 1.4.1 y Davefx, español de España. El navegador descarga únicamente los clips estáticos de la app y el service worker los incluye en el paquete v18. El modelo y el sintetizador quedan fuera de la PWA.
 
 ## Procedencia y licencia
 
@@ -27,4 +27,4 @@ tar -xjf /tmp/davefx-entrena.tar.bz2 -C /tmp
 /tmp/entrena-voice/bin/python scripts/generate-voice.py /tmp/vits-piper-es_ES-davefx-medium/es_ES-davefx-medium.onnx
 ```
 
-Los 33 clips están codificados en MP3 mono a 22.050 Hz y 32 kb/s. Suman 525938 bytes. Si cambian los clips, actualiza la caché y el pie de versión.
+Los 42 clips están codificados en MP3 mono a 22.050 Hz y 32 kb/s. Suman 693797 bytes. Si cambian los clips, actualiza la caché y el pie de versión.

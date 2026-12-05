@@ -62,10 +62,10 @@
           <label><input type="radio" name="focus" value="legs"><span class="choice"><b>Piernas y glúteos</b></span></label>
           <label><input type="radio" name="focus" value="upper"><span class="choice"><b>Brazos, pecho y abdomen</b></span></label>
         </fieldset>
-        <fieldset class="choices levels" id="route-level">
+        <fieldset class="choices" id="route-level" aria-describedby="level-description">
           <legend>Dificultad</legend>
-          <label><input type="radio" name="level" value="gentle" checked><span class="choice"><b>Suave</b><small>De pie y sin saltos</small></span></label>
-          <label><input type="radio" name="level" value="standard"><span class="choice"><b>Estándar</b><small>Fuerza y ritmo · saltos opcionales</small></span></label>
+          <template id="level-choice"><label><input type="radio" name="level"><span class="choice"><b></b></span></label></template>
+          <p class="caption" id="level-description"></p>
         </fieldset>
         <fieldset class="choices minutes" id="route-duration">
           <legend>Duración</legend>
@@ -76,6 +76,7 @@
         <p class="caption" id="phase-summary"></p>
         <button type="button" class="primary" id="start">Empezar 5 min <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
         <p class="selection" id="selection-summary">Cuerpo completo · Suave</p>
+        <p id="level-guidance" class="caption">Sube de nivel cuando mantengas la técnica con control. Puedes acortar el recorrido, pausar o saltar un paso.</p>
         <p id="treadmill-guide" class="caption" hidden>La app te guía, pero no controla la cinta.</p>
         </div>
         <button type="button" class="quiet" id="how-open" aria-haspopup="dialog">Cómo funciona</button>
@@ -88,7 +89,7 @@
         <p class="caption voice-status" id="settings-status" role="status"></p>
         <div id="exercise-settings">
         <div class="board-row">
-          <label class="board-toggle"><input type="checkbox" id="board" aria-describedby="board-help" disabled><span><b>Usar tabla de flexiones</b><small id="board-help">Opcional · elige Estándar para usarla</small></span></label>
+          <label class="board-toggle"><input type="checkbox" id="board" aria-describedby="board-help" disabled><span><b>Usar tabla de flexiones</b><small id="board-help">Opcional · disponible desde Estándar</small></span></label>
         </div>
         <details class="plan-details grip-guide" id="grip-guide">
           <summary>Guía de agarres para flexiones</summary>
@@ -321,6 +322,6 @@
       <path class="demo-guide"/>
     </svg>
   </template>
-  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 17</small></footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 18</small></footer>
 </body>
 </html>
