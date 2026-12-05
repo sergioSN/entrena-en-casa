@@ -60,3 +60,8 @@ Ajustar rutina ofrece dos circuitos por zona. Estándar incorpora trabajo de fue
 ## Dificultad progresiva
 
 Intenso añade ritmo controlado y pausas. Avanzado aumenta la palanca y ofrece carga asimétrica con apoyo. Los cuatro niveles comparten el mismo catálogo y el plan usa una dificultad temporal. La duración, los descansos y la referencia calórica de Estándar se conservan en ambos niveles nuevos. [Diseño y pruebas](docs/specs/2026-12-05-higher-levels-design.md)
+
+
+## Accesos superiores
+
+Ajustar rutina y Plan de entrenamiento están debajo del título de Ejercicios. En Cinta aparece Ajustar rutina con audio. Cada acceso abre su diálogo y Atrás devuelve al selector o al recorrido desde el plan. [Diseño y pruebas](docs/specs/2026-12-05-top-route-actions-design.md)

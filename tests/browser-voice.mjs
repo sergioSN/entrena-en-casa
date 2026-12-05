@@ -80,7 +80,7 @@ export async function verifyVoice(browser,url) {
       await page.reload();
       await enterRoute(page);
       await page.clock.install();
-      const settings = page.locator('#settings-panel > summary');
+      const settings = page.locator('#settings-open');
       const enabled = page.locator('#voice-enabled');
       const start = page.locator('#start');
       const repeat = page.locator('#repeat-voice');
@@ -98,7 +98,7 @@ export async function verifyVoice(browser,url) {
       assert.ok(box && box.y+box.height<=height);
       await settings.tap();
       await page.locator('#music').uncheck();
-      await settings.tap();
+      await page.locator('#settings-close').tap();
       await start.tap();
       await voices(1);
       assert.deepEqual((await state()).requests,['warm']);
@@ -134,6 +134,7 @@ export async function verifyVoice(browser,url) {
       await enabled.check();
       await page.locator('#music').check();
       await page.locator('#music-style').selectOption('hard');
+      await page.locator('#settings-close').tap();
       await start.tap();
       await voices(2);
       await page.waitForFunction(()=>Math.abs(window.clipTest.gains[0]?.gain.value-.28)<.001);

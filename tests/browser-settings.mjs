@@ -12,7 +12,7 @@ export async function verifySettings(browser,url) {
       await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
       await context.setOffline(true);
       await enterRoute(page);
-      const panel = page.locator('#settings-panel > summary');
+      const panel = page.locator('#settings-open');
       const save = page.getByRole('button',{name:'Guardar ajustes'});
       const status = page.locator('#settings-status');
       const weight = page.locator('#weight');
@@ -25,11 +25,11 @@ export async function verifySettings(browser,url) {
       const rect = await begin.boundingBox();
       assert.ok(rect && rect.y + rect.height <= (width===320?640:844));
       await page.getByText('30 min',{exact:true}).tap();
+      await page.getByText('Brazos, pecho y abdomen',{exact:true}).tap();
+      await page.getByText('Estándar',{exact:true}).tap();
       await panel.tap();
       assert.equal(await save.isVisible(),true);
       assert.ok((await save.boundingBox()).height>=44);
-      await page.getByText('Brazos, pecho y abdomen',{exact:true}).tap();
-      await page.getByText('Estándar',{exact:true}).tap();
       await page.locator('#board').check();
       await page.locator('#music').check();
       await page.locator('#music-style').selectOption('hard');
@@ -52,7 +52,8 @@ export async function verifySettings(browser,url) {
       await panel.tap();
       await page.locator('#voice-enabled').uncheck();
       assert.equal((await stored()).voice,false);
-      await page.locator('#plan-panel > summary').tap();
+      await page.locator('#settings-close').tap();
+      await page.locator('#plan-open').tap();
       await page.locator('#plan-prepare').tap();
       assert.match(await begin.textContent(),/5 min/);
       await panel.tap();
@@ -60,8 +61,9 @@ export async function verifySettings(browser,url) {
       assert.match(await status.textContent(),/no sustituye tu rutina habitual/);
       assert.equal((await stored()).minutes,30);
       assert.equal((await stored()).focus,'upper');
+      await page.locator('#settings-close').tap();
       await page.locator('#route-back').tap();
-      await page.locator('#plan-prepare').waitFor();
+      await page.locator('#plan-open').waitFor();
       assert.match(await begin.textContent(),/30 min/);
 
       await panel.tap();

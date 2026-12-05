@@ -14,7 +14,7 @@ export async function verifyLevels(browser,url) {
       await page.goto(url);
       await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
       const pick = name => page.getByText(name,{exact:true}).tap();
-      const start = page.locator('#start'), settings = page.locator('#settings-panel > summary');
+      const start = page.locator('#start'), settings = page.locator('#settings-open');
       const skip = () => page.locator('#skip').tap();
       const stored = () => page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
       const preview = () => page.locator('#preview li').allTextContents();
@@ -40,6 +40,7 @@ export async function verifyLevels(browser,url) {
       await page.locator('#weight').fill('72');
       await page.locator('#remember-weight').check();
       await page.locator('#save-settings').tap();
+      await page.locator('#settings-close').tap();
       const before = await stored();
       const expected = await preview();
       assert.ok(expected.includes('Flexión lenta con tabla'));
@@ -79,7 +80,7 @@ export async function verifyLevels(browser,url) {
       await skip();
       await page.locator('#restart').tap();
 
-      await page.locator('#plan-panel > summary').tap();
+      await page.locator('#plan-open').tap();
       const next = page.getByRole('button',{name:'Ver próxima sesión'});
       const fromFree = await stored();
       await next.tap();
@@ -98,6 +99,7 @@ export async function verifyLevels(browser,url) {
       assert.deepEqual(await preview(),expected);
       assert.equal((await stored())['entrena-en-casa:plan:v1'],undefined);
 
+      await page.locator('#plan-open').tap();
       await next.tap();
       await pick('Intenso');
       await start.tap();

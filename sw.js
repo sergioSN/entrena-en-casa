@@ -2,7 +2,7 @@
 const SCOPE = self.registration.scope;
 const PREFIX = 'entrena-en-casa:' + new URL(SCOPE).pathname + ':';
 // @linked docs/specs/2026-12-05-workout-update-design.md
-const CACHE = PREFIX + 'v18';
+const CACHE = PREFIX + 'v19';
 const ASSETS = ['./', './index.html', './styles.css', './app.mjs', './routines.mjs', './treadmill.mjs', './stretching.mjs', './timer.mjs', './motion.mjs', './music.js', './voice.mjs', './settings.mjs', './history.mjs', './plan.mjs', './manifest.webmanifest', './icons/app.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const voiceClips = ['test','finish','warm','rest','cool','march','squat','chair','wall','incline','board','side','heel','bridge','hip','hinge','reach','brace','clasp','plank','bird','lunge','stepjack','jack','burpee','deadbug','sideplank','squat-tempo','lunge-pause','bridge-hold','bridge-offset','push-knees','push-floor','board-tempo','bird-hold','deadbug-long','cinta-warm','cinta-walk','cinta-trot','cinta-rest','cinta-cool','cinta-finish'];
 ASSETS.push(...voiceClips.map(clip => `./voice-audio/${clip}.mp3`));

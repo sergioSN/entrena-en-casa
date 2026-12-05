@@ -21,8 +21,8 @@ export async function verifyRoutes(browser,url) {
     try {
       const page = await context.newPage();
       const picker = page.locator('#route-picker'), start = page.locator('#start');
-      const settings = page.locator('#settings-panel > summary');
-      const back = page.getByRole('button',{name:'Volver a elegir'});
+      const settings = page.locator('#settings-open');
+      const back = page.getByRole('button',{name:'Atrás: volver a elegir'});
       const read = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
       const withinFold = async locator => {
         const box = await locator.boundingBox();
@@ -54,7 +54,7 @@ export async function verifyRoutes(browser,url) {
       await page.locator('#weight').fill('72');
       await page.locator('#remember-weight').check();
       await page.locator('#save-settings').tap();
-      await settings.tap();
+      await page.locator('#settings-close').tap();
       await back.tap();
       await picker.waitFor();
       assert.equal(await page.locator('#mode-exercises').evaluate(el=>el===document.activeElement),true);
@@ -67,14 +67,14 @@ export async function verifyRoutes(browser,url) {
       for (const id of ['music','music-style','voice-enabled']) assert.equal(await page.locator('#'+id).isVisible(),true);
       for (const id of ['weight','board','save-settings','plan-panel']) assert.equal(await page.locator('#'+id).isVisible(),false);
       await page.locator('#music-style').selectOption('hard');
-
+      await page.keyboard.press('Escape');
       await page.goBack();
       await picker.waitFor();
       assert.equal(await page.locator('#mode-treadmill').evaluate(el=>el===document.activeElement),true);
       await enterRoute(page);
       assert.match(await start.textContent(),/30 min/);
       assert.equal(await page.locator('#music-style').inputValue(),'hard');
-      await page.locator('#plan-panel > summary').tap();
+      await page.locator('#plan-open').tap();
       const next = page.getByRole('button',{name:'Ver próxima sesión'});
       const original = await read();
       await next.tap();
@@ -84,9 +84,9 @@ export async function verifyRoutes(browser,url) {
       await capture('plan');
       await page.getByText('Suave',{exact:true}).tap();
       assert.deepEqual(await read(),original);
-      await page.getByRole('button',{name:'Volver a Ejercicios'}).tap();
-      await next.waitFor();
-      assert.equal(await next.evaluate(el=>el===document.activeElement),true);
+      await page.getByRole('button',{name:'Atrás: volver a Ejercicios'}).tap();
+      await page.locator('#plan-open').waitFor();
+      assert.equal(await page.locator('#plan-open').evaluate(el=>el===document.activeElement),true);
       assert.equal(await page.locator('input[name=level][value=standard]').isChecked(),true);
       assert.equal(await page.locator('#board').isChecked(),true);
       assert.match(await start.textContent(),/30 min/);
@@ -97,7 +97,7 @@ export async function verifyRoutes(browser,url) {
       assert.equal(await start.isVisible(),false);
       assert.deepEqual(await read(),original);
       await enterRoute(page);
-      await page.locator('#plan-panel > summary').tap();
+      await page.locator('#plan-open').tap();
       await next.tap();
       await page.getByText('Suave',{exact:true}).tap();
       await page.clock.install();

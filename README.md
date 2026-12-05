@@ -4,18 +4,18 @@
 
 Entrena sin pesas durante **5, 15 o 30 minutos**, con calentamiento, descansos y vuelta a la calma. La app funciona en español y no requiere cuenta.
 
-Al abrir, elige **Ejercicios** o **Cinta**. **Volver a elegir** te lleva de nuevo a esa pantalla. Al recargar, los recorridos aparecen sin seleccionar aunque tengas preferencias guardadas.
+Al abrir, elige **Ejercicios** o **Cinta**. El botón con flecha **Atrás** vuelve a esa pantalla desde Ejercicios o Cinta. Al recargar, los recorridos aparecen sin seleccionar aunque tengas preferencias guardadas.
 
 ## Ejercicios
 
 - Elige **Cuerpo completo**, **Piernas y glúteos** o **Brazos, pecho y abdomen**. **Suave** trabaja de pie, sin saltos ni ejercicios de suelo; **Estándar** añade calistenia como sentadillas, zancadas, flexiones, aperturas y burpees por pasos. Cuerpo completo termina con **1, 2 o 3 bloques de abdomen** desde Estándar, según la duración.
 - **Intenso** añade descensos lentos y pausas. **Avanzado** añade más palanca y carga asimétrica con apoyo. Sube cuando mantengas la técnica con control. Puedes reducir el recorrido o usar **Pausar** y **Saltar paso**.
-- En **Ajustar rutina → Cambiar rutina** alternas **Circuito A** y **Circuito B**. La lista muestra los ejercicios que vas a hacer. **Guardar ajustes** guarda tu rutina habitual. La tabla de flexiones es opcional desde Estándar: úsala solo en suelo firme con los agarres que admite el manual. La app ofrece alternativas sin tabla.
-- El **Plan Coge ritmo en casa** propone seis sesiones, sin calendario. En **Ejercicios → Plan de entrenamiento**, pulsa **Ver próxima sesión** para ver su zona, tiempo y progreso. Puedes adaptar la dificultad para esa sesión y pulsar **Empezar** en el resumen. **Volver a Ejercicios** recupera tu selección de rutina libre. El avance es local y cuenta al terminar con al menos el 80 % del tiempo de ejercicio.
+- Debajo del título de **Ejercicios**, abre **Ajustar rutina** y pulsa **Cambiar rutina** para alternar **Circuito A** y **Circuito B**. La lista muestra los ejercicios que vas a hacer. **Guardar ajustes** guarda tu rutina habitual. La tabla de flexiones es opcional desde Estándar: úsala solo en suelo firme con los agarres que admite el manual. La app ofrece alternativas sin tabla.
+- El **Plan Coge ritmo en casa** propone seis sesiones, sin calendario. Debajo del título de **Ejercicios**, abre **Plan de entrenamiento** y pulsa **Ver próxima sesión** para ver su zona, tiempo y progreso. Puedes adaptar la dificultad para esa sesión y pulsar **Empezar** en el resumen. En el resumen, el botón **Atrás** vuelve a Ejercicios y recupera tu selección de rutina libre. El avance es local y cuenta al terminar con al menos el 80 % del tiempo de ejercicio.
 
 ## Cinta
 
-En **Cinta**, elige **Caminar** o **Caminar y trotar**, selecciona la duración y pulsa **Empezar en cinta**. La animación muestra marcha suave, marcha viva o trote suave según el paso. La app solo guía y cronometra: usa los controles de tu máquina para cambiar el ritmo o detenerla. **Cómo funciona** abre una guía breve; no tienes que completarla para entrenar. El historial de cinta registra el tiempo, no distancia ni calorías.
+En **Cinta**, elige **Caminar** o **Caminar y trotar**, selecciona la duración y pulsa **Empezar en cinta**. La animación muestra marcha suave, marcha viva o trote suave según el paso. La app solo guía y cronometra: usa los controles de tu máquina para cambiar el ritmo o detenerla. **Cómo funciona** abre una guía breve; no tienes que completarla para entrenar. **Ajustar rutina**, debajo del título de Cinta, abre los ajustes de audio. El historial de cinta registra el tiempo, no distancia ni calorías.
 
 ## Durante y después de entrenar
 
@@ -43,4 +43,4 @@ node tests/browser-smoke.mjs
 node tests/browser-upgrade.mjs
 ```
 
-[Reglas del proyecto](AGENTS.md) · [Diseño](DESIGN.md) · [Recorridos de Inicio](docs/specs/2026-12-05-neutral-home-design.md) · [Prueba de recorridos](tests/browser-routes.mjs) · [Dificultad progresiva](docs/specs/2026-12-05-higher-levels-design.md) · [Prueba de niveles](tests/browser-levels.mjs) · [Calistenia y circuitos](docs/specs/2026-12-05-calisthenics-design.md) · [Plan](docs/specs/2026-12-05-training-plan-design.md) · [Cinta](docs/specs/2026-12-05-treadmill-design.md) · [Silueta de cinta](docs/specs/2026-12-05-treadmill-silhouette-design.md) · [Calentamiento y estiramientos](docs/specs/2026-12-05-warmup-stretching-design.md) · [Música por defecto](docs/specs/2026-12-05-default-music-design.md) · [Voz y procedencia de los clips](voice-audio/README.md) · [Historial y kcal](docs/specs/2026-12-05-workout-history-design.md).
+[Reglas del proyecto](AGENTS.md) · [Diseño](DESIGN.md) · [Accesos superiores](docs/specs/2026-12-05-top-route-actions-design.md) · [Prueba de accesos](tests/browser-top-actions.mjs) · [Recorridos de Inicio](docs/specs/2026-12-05-neutral-home-design.md) · [Prueba de recorridos](tests/browser-routes.mjs) · [Dificultad progresiva](docs/specs/2026-12-05-higher-levels-design.md) · [Prueba de niveles](tests/browser-levels.mjs) · [Calistenia y circuitos](docs/specs/2026-12-05-calisthenics-design.md) · [Plan](docs/specs/2026-12-05-training-plan-design.md) · [Cinta](docs/specs/2026-12-05-treadmill-design.md) · [Silueta de cinta](docs/specs/2026-12-05-treadmill-silhouette-design.md) · [Calentamiento y estiramientos](docs/specs/2026-12-05-warmup-stretching-design.md) · [Música por defecto](docs/specs/2026-12-05-default-music-design.md) · [Voz y procedencia de los clips](voice-audio/README.md) · [Historial y kcal](docs/specs/2026-12-05-workout-history-design.md).
