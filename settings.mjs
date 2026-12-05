@@ -11,6 +11,7 @@ function normalize(value) {
   return {
     minutes:DURATIONS.includes(value?.minutes) ? value.minutes : 5,
     focus, level,
+    ...(value?.variant === 'b' && {variant:'b'}),
     board:value?.board === true && level === 'standard' && focus !== 'legs',
     music:!musicExplicit || value.music !== false,
     ...(musicExplicit && {musicExplicit}),

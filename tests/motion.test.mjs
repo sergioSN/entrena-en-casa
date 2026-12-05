@@ -13,7 +13,7 @@ test('MEDIA-1: every active step offers a matching demo, but recovery rest does 
         assert.ok(demo, step.key);
         assert.equal(samplePose(demo,0).length, 22);
         assert.ok(samplePose(demo,0).every(Number.isFinite));
-        if (step.key !== 'plank') assert.notDeepEqual(samplePose(demo, 0), samplePose(demo, demo.duration / demo.frames.length));
+        if (demo.frames.length > 1) assert.notDeepEqual(samplePose(demo, 0), samplePose(demo, demo.duration / demo.frames.length));
         if (step.kind === 'work') keys.add(step.key);
       }
     }
@@ -40,14 +40,14 @@ test('TEC-1/4: board hands and feet stay planted, and the plank holds still with
   assert.deepEqual(samplePose(plank, 0), samplePose(plank, 19034));
 });
 
-test('RIG-1: fixed segments and reachable contacts throughout all 18 demos', () => {
+test('RIG-1: fixed segments and reachable contacts throughout all exercise demos', () => {
   const keys = new Set();
   for (const focus of Object.keys(FOCUSES)) for (const level of ['gentle','standard']) {
     for (const board of [false,true]) for (const step of buildRoutine(30,{focus,level,board})) {
       if (getDemo(step.key)) keys.add(step.key);
     }
   }
-  assert.equal(keys.size,18);
+  assert.equal(keys.size,24);
   const distance = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
   for (const key of keys) {
     const demo = getDemo(key);

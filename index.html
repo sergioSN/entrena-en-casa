@@ -80,8 +80,8 @@
         <div class="section-title second"><h3>Nivel</h3></div>
         <fieldset class="choices levels">
           <legend class="sr-only">Nivel</legend>
-          <label><input type="radio" name="level" value="gentle" checked><span class="choice"><b>Suave</b><small>De pie y con apoyos</small></span></label>
-          <label><input type="radio" name="level" value="standard"><span class="choice"><b>Estándar</b><small>Incluye ejercicios en suelo</small></span></label>
+          <label><input type="radio" name="level" value="gentle" checked><span class="choice"><b>Suave</b><small>De pie y sin saltos</small></span></label>
+          <label><input type="radio" name="level" value="standard"><span class="choice"><b>Estándar</b><small>Fuerza y ritmo · saltos opcionales</small></span></label>
         </fieldset>
         <div class="board-row">
           <label class="board-toggle"><input type="checkbox" id="board" aria-describedby="board-help" disabled><span><b>Usar tabla de flexiones</b><small id="board-help">Opcional · elige Estándar para usarla</small></span></label>
@@ -158,9 +158,13 @@
           <button type="button" class="quiet" id="try-voice">Probar voz</button>
           <p class="caption voice-status" id="voice-setup-status" role="status"></p>
         </div>
+          <div class="board-row">
+            <button type="button" class="quiet" id="change-routine" aria-describedby="routine-variant">Cambiar rutina</button>
+            <span id="routine-variant" role="status">Circuito A</span>
+          </div>
           <details class="plan-details">
             <summary>Ejercicios de esta rutina</summary>
-            <ul id="preview"></ul>
+            <ol id="preview"></ol>
           </details>
         </div>
       </details>
@@ -311,6 +315,6 @@
       <path class="demo-guide"/>
     </svg>
   </template>
-  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 15</small></footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 16</small></footer>
 </body>
 </html>

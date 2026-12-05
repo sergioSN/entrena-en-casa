@@ -1,6 +1,7 @@
 // @linked docs/specs/2026-12-05-technique-demos-design.md
 // @linked docs/specs/2026-12-05-entrena-en-casa-design.md
 // @linked docs/specs/2026-12-05-training-plan-design.md
+// @linked docs/specs/2026-12-05-calisthenics-design.md
 export const FOCUSES = Object.freeze({full:'Cuerpo completo',legs:'Piernas y glúteos',upper:'Brazos, pecho y abdomen'});
 export const DURATIONS = Object.freeze([5, 15, 30]);
 
@@ -25,6 +26,13 @@ const moves = {
   clasp: entry('Abrir los brazos', 'Hombros y parte alta de la espalda', 'Con los codos doblados a los lados, gira los antebrazos hacia fuera. Regresa despacio manteniendo los codos cerca del cuerpo.', 'Relaja el cuello y abre solo hasta donde controles. Puedes hacerlo sentado.'),
   plank: entry('Plancha de antebrazos', 'Abdomen', 'Apoya los antebrazos en el suelo, con los codos debajo de los hombros. Alinea el tronco y la cadera. Respira con normalidad.', 'Para hacerlo más fácil, apoya las rodillas y mantén el tronco alineado. Descansa cuando lo necesites. Hazla sin tabla.'),
   bird: entry('Brazo y pierna alternos', 'Equilibrio', 'A cuatro apoyos, estira suavemente un brazo y la pierna contraria. Vuelve al centro y cambia de lado.', 'Haz primero solo el brazo o la pierna. Puedes sustituirlo por marcha en el sitio.'),
+  lunge: {...entry('Zancada atrás alterna', 'Piernas', 'Da un paso atrás y flexiona ambas rodillas un poco. Empuja con la planta delantera para volver y cambia de pierna.', 'Deja que la rodilla delantera siga la dirección del pie. Acorta el paso o toca una pared si necesitas equilibrio.'), spoken:'Zancada atrás alterna. Da un paso corto y mantén la rodilla delantera en la dirección del pie.'},
+  stepjack: {...entry('Ángel con pasos laterales', 'Movimiento', 'Da un paso al lado y abre los brazos hasta donde estés cómodo. Junta los pies al bajar los brazos y repite al otro lado.', 'Mantén siempre un pie apoyado. Limita la altura de los brazos si lo necesitas.'), spoken:'Ángel con pasos laterales. Abre los brazos al dar el paso y junta los pies al bajarlos.'},
+  jack: {...entry('Ángel · salto opcional', 'Movimiento', 'Abre brazos y pies a la vez y vuelve al centro. Si saltas, hazlo bajo y aterriza suave con rodillas flexibles.', 'Puedes mantener un pie en el suelo y alternar pasos laterales. Hazlo en suelo firme, sin tabla.'), spoken:'Ángel. Puedes abrir brazos y piernas con pasos laterales o con un salto bajo. Aterriza suave.'},
+  burpee: {...entry('Burpee por pasos', 'Cuerpo completo', 'Flexiona rodillas y cadera, apoya las manos y lleva un pie atrás y luego el otro. Vuelve pie a pie y ponte de pie.', 'Hazlo sin salto, sin flexión de brazos y sin tabla. Usa una encimera fija para elevar el apoyo si lo necesitas.'), spoken:'Burpee por pasos. Apoya las manos, ve atrás pie a pie y vuelve a ponerte de pie sin saltar.'},
+  deadbug: {...entry('Bicho muerto alterno', 'Abdomen', 'Túmbate boca arriba con brazos arriba y rodillas flexionadas. Baja un brazo y el talón contrario, vuelve y cambia de lado.', 'Exhala al bajar. Limita el recorrido para que la zona lumbar no se arquee.'), spoken:'Bicho muerto. Baja un brazo y el talón contrario. Cambia de lado sin arquear la espalda.'},
+  sideplank: {...entry('Plancha lateral con rodillas', 'Abdomen', 'De lado, apoya el antebrazo bajo el hombro y dobla las rodillas. Eleva la cadera y mantén el cuerpo alineado, respirando.', 'Cambia de lado a mitad del bloque cuando puedas. Baja la cadera y descansa si pierdes la postura.'), spoken:'Plancha lateral con rodillas. Eleva la cadera y respira. Cambia de lado a mitad del bloque.'},
+
 };
 
 const settings = {
@@ -33,25 +41,48 @@ const settings = {
   30: {warm: 180, cool: 180, work: 40, rest: 20, rounds: 4, count: 6},
 };
 
-export function buildRoutine(minutes, {level = 'gentle', board = false, focus = 'full'} = {}) {
+// Keep the same number of timed work/rest pairs. The short circuit takes
+// a prefix, with one pair reserved for core in standard full-body workouts.
+function circuit(level, focus, variant, push) {
+  const gentle = level === 'gentle';
+  const alternate = variant === 'b';
+  if (focus === 'legs') {
+    if (gentle) return alternate ? ['squat','hinge','side','heel','lunge','march'] : ['chair','lunge','heel','stepjack','hinge','hip'];
+    return alternate ? ['squat','lunge','hinge','stepjack','bridge','heel'] : ['squat','lunge','bridge','side','heel','hip'];
+  }
+  if (focus === 'upper') {
+    if (gentle) return alternate ? [push,'clasp','brace','stepjack','reach','side'] : [push,'reach','brace','clasp','side','march'];
+    return alternate ? [push,'deadbug','plank','sideplank','bird','reach'] : [push,'bird','plank','clasp','burpee','deadbug'];
+  }
+  if (gentle) return alternate ? ['squat',push,'hinge','stepjack','heel','side'] : ['chair',push,'brace','stepjack','lunge','march'];
+  return alternate ? ['squat',push,'lunge','stepjack','burpee','hinge','bird'] : ['squat',push,'lunge','jack','burpee','bridge','side'];
+}
+
+const fullCore = {
+  5:['plank'],
+  15:['deadbug','plank'],
+  30:['deadbug','plank','sideplank'],
+};
+
+export function buildRoutine(minutes, {level = 'gentle', board = false, focus = 'full', variant = 'a'} = {}) {
   const format = settings[minutes];
   if (!DURATIONS.includes(minutes) || !format) throw new RangeError('Duración no disponible');
   if (level !== 'gentle' && level !== 'standard') throw new RangeError('Nivel no disponible');
   if (!Object.hasOwn(FOCUSES, focus)) throw new RangeError('Zona no disponible');
-  const gentle = level === 'gentle';
-  const push = board && !gentle ? 'board' : gentle ? 'wall' : 'incline';
-  const selection = {
-    full: [gentle ? 'chair' : 'squat', push, 'march', gentle ? 'side' : 'bridge', gentle ? 'hip' : 'bird', 'heel'],
-    legs: gentle ? ['chair','hip','heel','side','hinge','march'] : ['squat','bridge','heel','side','hinge','hip'],
-    upper: [push, gentle ? 'reach' : 'bird', gentle ? 'brace' : 'plank', 'clasp', gentle ? 'march' : 'reach', gentle ? 'side' : 'march'],
-  };
-  const exercises = selection[focus].slice(0, format.count);
+  if (variant !== 'a' && variant !== 'b') throw new RangeError('Circuito no disponible');
+  const push = level === 'gentle' ? 'wall' : board ? 'board' : 'incline';
+  const sequence = circuit(level,focus,variant,push);
+  const core = focus === 'full' && level === 'standard' ? fullCore[minutes] : [];
+  const count = format.rounds * format.count - core.length;
+  // Five-minute A/B prefixes must differ as well as the longer circuits.
+  const pool = minutes === 5 && core.length && variant === 'b'
+    ? [sequence[0],sequence[1],'stepjack'] : sequence.slice(0,core.length ? sequence.length : format.count);
+  const exercises = [...Array.from({length:count}, (_, index) => pool[index % pool.length]), ...core];
   const step = (key, kind, seconds, round = 0) => ({...moves[key], key, kind, seconds, round});
   const result = [step('warm', 'warm', format.warm)];
-  for (let round = 1; round <= format.rounds; round += 1) {
-    for (const key of exercises) {
-      result.push(step(key, 'work', format.work, round), step('rest', 'rest', format.rest, round));
-    }
+  for (const [index,key] of exercises.entries()) {
+    const round = 1 + Math.floor(index / format.count);
+    result.push(step(key, 'work', format.work, round), step('rest', 'rest', format.rest, round));
   }
   result.push(step('cool', 'cool', format.cool));
   return result;

@@ -27,4 +27,4 @@ tar -xjf /tmp/davefx-entrena.tar.bz2 -C /tmp
 /tmp/entrena-voice/bin/python scripts/generate-voice.py /tmp/vits-piper-es_ES-davefx-medium/es_ES-davefx-medium.onnx
 ```
 
-Los 27 clips están codificados en MP3 mono a 22.050 Hz y 32 kb/s. Suman 398672 bytes. Si cambian los clips, actualiza la caché y el pie de versión.
+Los 33 clips están codificados en MP3 mono a 22.050 Hz y 32 kb/s. Suman 525938 bytes. Si cambian los clips, actualiza la caché y el pie de versión.
