@@ -135,6 +135,7 @@
               <option value="trance">Trance</option>
               <option value="retro">Dance 90/2000</option>
               <option value="edm">EDM</option>
+              <option value="hard">Hard Dance</option>
             </select>
           </label>
         </div>
@@ -241,25 +242,27 @@
   </main>
   <template id="demo-artwork">
     <svg>
+      <path class="demo-floor" d="M22 153H226L232 158H16Z"/>
       <path class="demo-ground" d="M22 153H226"/>
       <path class="demo-equipment"/>
       <path class="demo-rails"/>
       <g class="demo-back">
-        <g class="demo-leg"><path/><path class="demo-shoe"/></g>
-        <g class="demo-arm"><path/><path class="demo-sleeve"/><ellipse rx="4.5" ry="3.5"/></g>
+        <g class="demo-leg"><path class="demo-thigh"/><path class="demo-shin"/><path class="demo-shoe"/></g>
+        <g class="demo-arm"><path class="demo-sleeve"/><path class="demo-forearm"/><path class="demo-hand" d="M-3-3Q1-4 3-2L7-1Q9 1 7 3H0Q-4 3-3-3Z"/></g>
       </g>
       <path class="demo-neck"/>
       <polygon class="demo-shirt"/>
-      <g class="demo-leg"><path/><path class="demo-shoe"/></g>
-      <g class="demo-arm"><path/><path class="demo-sleeve"/><ellipse rx="4.5" ry="3.5"/></g>
+      <g class="demo-leg"><path class="demo-thigh"/><path class="demo-shin"/><path class="demo-shoe"/></g>
+      <g class="demo-arm"><path class="demo-sleeve"/><path class="demo-forearm"/><path class="demo-hand" d="M-3-3Q1-4 3-2L7-1Q9 1 7 3H0Q-4 3-3-3Z"/></g>
       <circle class="demo-head" r="10"/>
       <g class="demo-face">
         <path class="demo-hair" d="M-10 0C-12-9-6-13 0-13 6-13 10-9 10-4L6-6C1-4-3-4-6-5L-7 2Z"/>
+        <path class="demo-eye" d="M5-1H7"/>
         <path class="demo-profile" d="M8-2L12 2 9 4Z"/>
       </g>
       <path class="demo-guide"/>
     </svg>
   </template>
-  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 8</small></footer>
+  <footer class="wrap foot">Entrena en casa <span>·</span> <small>Versión 9</small></footer>
 </body>
 </html>

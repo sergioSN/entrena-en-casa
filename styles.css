@@ -94,17 +94,22 @@ progress{width:100%;height:11px;accent-color:var(--blue);margin:12px 0 0}
 .demo-ground{stroke:#9aa9b7;stroke-width:1.6}
 .demo-equipment{fill:#c6d2df;stroke:#728399;stroke-width:1.2;stroke-linejoin:round}
 .demo-rails{fill:none;stroke:#455e75;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.demo-shirt{fill:#32667b;stroke:#32667b;stroke-width:3.8;stroke-linejoin:round}
-.demo-arm,.demo-neck,.demo-profile,.demo-head{fill:#bf8065}
-.demo-arm path,.demo-leg path,.demo-neck,.demo-guide{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.demo-arm path,.demo-neck{stroke:#bf8065;stroke-width:6.4}
-.demo-arm .demo-sleeve{stroke:#32667b;stroke-width:9}
-.demo-leg path{stroke:#233e55;stroke-width:11}
-.demo-leg .demo-shoe{stroke:#233e55;stroke-width:4.3}
-.demo-back .demo-arm{fill:#a46e5a}
-.demo-back .demo-arm path{stroke:#a46e5a}
-.demo-back .demo-arm .demo-sleeve{stroke:#548294}
-.demo-back .demo-leg path{stroke:#566e84}
+.demo-floor{fill:#dce6ed}
+.demo-shirt{fill:#287470;stroke:#287470;stroke-width:3.5;stroke-linejoin:round}
+.demo-arm,.demo-profile,.demo-head{fill:#bc8066}
+.demo-neck{fill:none;stroke:#bc8066;stroke-width:6.4;stroke-linecap:round}
+.demo-hand{stroke:#875841;stroke-width:.7;stroke-linejoin:round}
+.demo-sleeve{fill:#287470}
+.demo-thigh{fill:#233e55}
+.demo-shin{fill:#35516a}
+.demo-shoe{fill:#20384c;stroke:#eff4f7;stroke-width:1;stroke-linejoin:round}
+.demo-back .demo-arm{fill:#a97259}
+.demo-back .demo-sleeve{fill:#58908b}
+.demo-back .demo-thigh{fill:#587386}
+.demo-back .demo-shin{fill:#678298}
+.demo-back .demo-shoe{fill:#516a7f}
+.demo-eye{fill:none;stroke:#233e55;stroke-width:1.2;stroke-linecap:round}
+.demo-frontal .demo-eye{display:none}
 .demo-hair{fill:#233e55}
 .demo-frontal .demo-profile{display:none}
 .demo-guide{stroke:#58788b;stroke-width:1.4;stroke-dasharray:3 4}

@@ -1,7 +1,9 @@
+// @linked docs/specs/2026-12-05-rigged-demos-design.md
 // @linked docs/specs/2026-12-05-weight-and-music-design.md
 const tau = 2 * Math.PI;
 const hz = note => 440 * 2 ** ((note - 69) / 12);
 const tracks = {
+  hard: {bpm: 150, roots: [42,42,38,45,42,45,38,40]},
   calm: {bpm: 76, roots: [48, 45, 41, 43]},
   dance: {bpm: 124, roots: [45, 41, 48, 43], kick: [0, 1, 2, 3], hat: [.5, 1.5, 2.5, 3.5],
     bass: [0, .75, 1.5, 2.5, 3.25], lead: [.25, 1.25, 2.5, 3.25], notes: [12, 19, 15, 19], overtone: .3},
@@ -17,7 +19,7 @@ function compose(context, track) {
   const {bpm, roots, kick, hat, bass, lead, notes, overtone} = tracks[track];
   const beat = 60 / bpm;
   const rate = context.sampleRate;
-  const buffer = context.createBuffer(1, Math.round(16 * beat * rate), rate);
+  const buffer = context.createBuffer(1, Math.round(roots.length * 4 * beat * rate), rate);
   const samples = buffer.getChannelData(0);
   function add(at, length, volume, voice, attack = .008, release = .018) {
     const start = Math.round(at * beat * rate);
@@ -37,8 +39,44 @@ function compose(context, track) {
     const pitch = hz(note) * tau;
     return t => (Math.sin(pitch * t) + overtone * Math.sin(2 * pitch * t)) * Math.exp(-t * decay);
   };
+  // The lead changes rhythm and contour across the eight-bar phrase.
+  const hardLead = [
+    [[.75,19],[1.75,24],[2.5,22],[3.25,19]],
+    [[.25,17],[1.5,19],[2.75,26],[3.5,24]],
+    [[.75,15],[1.25,19],[2.5,22],[3.5,27]],
+    [[.25,24],[1,21],[2.25,19],[3.5,16]],
+    [[.75,19],[1.5,24],[2.25,27],[3.5,24]],
+    [[.25,21],[1.75,24],[2.5,28],[3.25,26]],
+    [[.5,27],[1.25,24],[2,22],[3.25,19]],
+    [[.25,17],[1.25,19],[2.25,22],[3.25,14],[3.75,17]],
+  ];
+
+  function hardBar(root, bar, start) {
+    for (let beatIndex = 0; beatIndex < 4; beatIndex++) {
+      const at = start + beatIndex;
+      add(at,.48,.20,t => {
+        const sweep = tau * (49 * t + 123 / 44 * (1 - Math.exp(-44 * t)));
+        return Math.tanh(1.8 * Math.sin(sweep)) * Math.exp(-13 * t);
+      },.003,.022);
+      add(at,.10,.075,t => noise() * Math.exp(-110 * t),.0015,.012);
+      add(at+.5,.39,.108,tone(root + (beatIndex === 3 && bar % 2 ? 7 : 0),7,.88),.009);
+      add(at+.5,.12,.023,t => noise() * Math.exp(-54 * t));
+      if (beatIndex % 2) add(at,.23,.051,t => noise() * Math.exp(-27 * t));
+    }
+    for (const [at,note] of hardLead[bar]) {
+      const pitch = tau * hz(root + note);
+      add(start+at,.40,.055,t => (
+        Math.sin(pitch*t) + .50*Math.sin(pitch*1.006*t) + .35*Math.sin(pitch*2*t)
+      ) * Math.exp(-7*t),.007);
+    }
+    if (bar === 3 || bar === 7) {
+      for (const time of [3.25,3.5,3.75]) add(start+time,.14,.036,t => noise() * Math.exp(-46*t));
+    }
+  }
+
   roots.forEach((root, bar) => {
     const start = bar * 4;
+    if (track === 'hard') { hardBar(root, bar, start); return; }
     if (track === 'calm') {
       for (const note of [root, root + 7, root + 12]) {
         add(start, 4, .022, tone(note, .28, .08), .25, .35);

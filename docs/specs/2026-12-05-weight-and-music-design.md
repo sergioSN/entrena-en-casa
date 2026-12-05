@@ -23,3 +23,5 @@ Ninguna. Codex se encarga de integración y verificación.
 ## Compartir la app
 
 **SHARE-1.** La única acción de compartir es un icono en la cabecera de Inicio tanto en el navegador como en la PWA. Tiene nombre accesible y título «Compartir app», un objetivo táctil de al menos 44 × 44 px y queda visible junto con Empezar en pantallas de 320 × 640 y 390 × 844 px. El campo de copia manual aparece en Inicio con el foco y el enlace seleccionado, incluso con Ayuda cerrada. `app.mjs` pasa exclusivamente el nombre y la URL pública canónica a Web Share. Cuando el diálogo se cancela con `AbortError`, el estado queda en blanco y el portapapeles intacto. Si la función falta o falla de otra forma, se intenta copiar la URL y se ofrece un campo seleccionable si falla la copia. El humo simula destino nativo, cancelación y fallos de portapapeles sin envío.
+
+En v9 se añade Hard Dance a 150 BPM como quinto estilo seleccionable para el ejercicio. El instrumental suave se mantiene en las demás fases. [Criterio HARD-1](2026-12-05-rigged-demos-design.md)

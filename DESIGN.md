@@ -27,3 +27,7 @@ El peso puede recordarse solo en este navegador y olvidarse desde «Ajustar ruti
 ## Técnica y agarres
 
 Las demos usan una figura vectorial articulada con ropa y apoyos reconocibles. Cada figura incluye una indicación técnica junto con las instrucciones del ejercicio. En «Ajustar rutina», la guía plegada compara la posición de las manos con la anchura de los hombros. La plancha de antebrazos aparece en Estándar de Brazos, pecho y abdomen, con una postura fija en el suelo. [Diseño y criterios](docs/specs/2026-12-05-technique-demos-design.md)
+
+## Articulaciones y Hard Dance
+
+Las demos calculan las articulaciones entre fotogramas para conservar las proporciones y los apoyos. Los movimientos que flexionan la rodilla se muestran de perfil cuando ese plano se lee mejor. Hard Dance añade una opción de 150 BPM para los intervalos de ejercicio. [Diseño y criterios](docs/specs/2026-12-05-rigged-demos-design.md)

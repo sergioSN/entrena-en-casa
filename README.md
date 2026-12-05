@@ -5,7 +5,7 @@ PWA estática en español para hacer sesiones de **5, 15 o 30 minutos sin pesas*
 - **Suave**: ejercicios de pie o con apoyo de pared o silla estable.
 - **Estándar**: añade movimientos de suelo y permite activar una **tabla de flexiones opcional**, compatible con el estilo de las tablas Crivit. Usa solo las posiciones y agarres previstos por tu manual. No es un producto oficial ni indica posiciones por colores.
 
-- **Durante la rutina**: demostraciones animadas a tu ritmo, con botón de pausa. Puedes activar la música antes de empezar o durante la sesión. En «Ajustar rutina» elige Dance, Trance, Dance 90/2000 o EDM para los ejercicios. En calentamiento, descansos y vuelta a la calma suena un fondo instrumental suave.
+- **Durante la rutina**: demostraciones animadas a tu ritmo, con botón de pausa. Puedes activar la música antes de empezar o durante la sesión. En «Ajustar rutina» elige Dance, Trance, Dance 90/2000, EDM o Hard Dance para los ejercicios. En calentamiento, descansos y vuelta a la calma suena un fondo instrumental suave.
 - **Mi progreso**: historial y barras de los últimos 7 días en el mismo navegador. El peso es opcional y sirve para estimar kcal. Puedes recordarlo solo en este navegador y borrarlo con «Olvidar peso» en «Ajustar rutina». El historial guarda tiempo y kcal estimadas cuando se calculan.
 
 - **Rutina libre**: cuerpo completo, piernas y glúteos o brazos, pecho y abdomen. Las tres zonas admiten 5, 15 o 30 minutos.

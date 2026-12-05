@@ -15,3 +15,5 @@ Se reutilizan los fotogramas y la interfaz del reproductor con una nueva represe
 ## Aceptación visual
 
 Revisar ambas fases de la flexión con tabla, una postura frontal, la plancha y el esquema de agarres. Comprobar contraste entre segmentos cercanos y lejanos y que manos, apoyos y pies se lean también en móvil.
+
+En v9 se sustituyen las interpolaciones de articulaciones de v8 por segmentos de longitud fija, con contactos explícitos. [Auditoría, diseño y criterios RIG](2026-12-05-rigged-demos-design.md)
