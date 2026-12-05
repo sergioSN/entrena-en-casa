@@ -10,4 +10,4 @@
 
 - [Medios durante la sesión](docs/specs/2026-12-05-workout-media-design.md): dibujos SVG con aparatos cuando proceda, texto siempre visible, pausa independiente y preferencia de movimiento reducido. La música instrumental no se inicia sin permiso y comparte el estado del temporizador.
 - [Progreso local](docs/specs/2026-12-05-workout-history-design.md): minutos del temporizador y hasta siete días de barras con cifras legibles. Las kcal requieren peso opcional y no miden el esfuerzo. Los datos se borran desde «Mi progreso»; no se guardan en la nube.
-- El service worker mantiene HTML y recursos de una misma versión. La actualización entra al cerrar las pestañas de la aplicación y volver a abrirla, sin recargar una sesión en curso.
+- El service worker activa cada paquete completo sin recargar una rutina abierta. En Inicio se muestra el aviso de actualización cuando procede. [Actualización y ejemplo visible](docs/specs/2026-12-05-workout-update-design.md).

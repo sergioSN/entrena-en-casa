@@ -55,6 +55,13 @@ try {
   });
   await page.goto(url);
   assert.equal(await page.title(), 'Entrena en casa');
+  assert.equal(await page.locator('#update-app').isVisible(), false);
+  assert.equal(await page.locator('#music').isVisible(), true);
+  await page.getByRole('button', {name:'Ver animación de ejemplo'}).click();
+  const previewY = await page.locator('#preview-demo circle').getAttribute('cy');
+  await page.waitForFunction(y => document.querySelector('#preview-demo circle').getAttribute('cy') !== y, previewY);
+  await page.getByRole('button', {name:'Ocultar animación de ejemplo'}).click();
+  assert.equal(await page.locator('#preview-demo').isVisible(), false);
   assert.equal(await page.locator('#board').isDisabled(), true);
   assert.equal(await page.locator('#preview').getByText('Flexiones en pared').count(), 1);
   await page.locator('input[name=minutes][value="15"]').focus();

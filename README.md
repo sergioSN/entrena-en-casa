@@ -28,4 +28,4 @@ No hay registro, analítica, perfiles ni sincronización. El historial es local 
 
 [Diseño](DESIGN.md) · [Especificación y criterios](docs/specs/2026-12-05-entrena-en-casa-design.md) · [Reglas específicas](AGENTS.md). El proyecto fija una revisión del arnés común en `.harness-lock.json`. Si cambian los recursos públicos, aumenta la versión de caché en `sw.js`.
 
-[Criterios de animación y música](docs/specs/2026-12-05-workout-media-design.md) · [Criterios y cálculo del historial](docs/specs/2026-12-05-workout-history-design.md). Para ver una versión recién publicada en una instalación existente, cierra todas las pestañas de la app y vuelve a abrirla con conexión (puede hacer falta abrirla de nuevo cuando termine la descarga en segundo plano).
+[Criterios de animación y música](docs/specs/2026-12-05-workout-media-design.md) · [Criterios y cálculo del historial](docs/specs/2026-12-05-workout-history-design.md). Para actualizar, abre la app con conexión: se descargará la versión disponible sin interrumpir una rutina. En Inicio, usa «Actualizar app» cuando aparezca o recarga la página. Desde Inicio puedes probar «Ver animación de ejemplo» y elegir «Música de fondo».
