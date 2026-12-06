@@ -574,13 +574,64 @@ function render(value, announceFinish = true) {
   void startMusic();
 }
 
+// @linked docs/specs/2026-12-06-session-screen-design.md
+let screenLock, screenRequestGeneration = 0;
+const screenStatus = $('screen-awake-status');
+function reportScreenLock(message = '') {
+  screenStatus.hidden = !message;
+  screenStatus.textContent = message;
+}
+const screenUnavailable = 'El móvil no puede mantener la pantalla activa. Si se apaga, amplía el tiempo de espera del móvil.';
+function releaseScreenLock(lock) {
+  if (lock && !lock.released) void lock.release().catch(() => {});
+}
+function stopScreenAwake() {
+  screenRequestGeneration++;
+  const lock = screenLock;
+  screenLock = undefined;
+  reportScreenLock();
+  releaseScreenLock(lock);
+}
+async function requestScreenAwake() {
+  if (document.hidden || session.hidden || clock?.status !== 'running') return;
+  const generation = ++screenRequestGeneration;
+  try {
+    if (typeof navigator.wakeLock?.request !== 'function') {
+      reportScreenLock(screenUnavailable);
+      return;
+    }
+    const lock = await navigator.wakeLock.request('screen');
+    if (generation !== screenRequestGeneration || document.hidden || session.hidden || clock?.status !== 'running') {
+      releaseScreenLock(lock);
+      return;
+    }
+    if (lock.released) {
+      reportScreenLock(screenUnavailable);
+      return;
+    }
+    screenLock = lock;
+    lock.addEventListener('release', () => {
+      if (screenLock !== lock) return;
+      screenLock = undefined;
+      if (!document.hidden && !session.hidden && clock?.status === 'running') reportScreenLock(screenUnavailable);
+    }, {once:true});
+    reportScreenLock('Pantalla activa');
+  } catch {
+    if (generation === screenRequestGeneration && !document.hidden && !session.hidden && clock?.status === 'running') {
+      reportScreenLock(screenUnavailable);
+    }
+  }
+}
+
 function stopTicker() {
   if (interval != null) clearInterval(interval);
   interval = undefined;
+  stopScreenAwake();
 }
 function startTicker() {
-  stopTicker();
+  if (interval != null) return;
   interval = setInterval(() => render(clock.tick()), 150);
+  void requestScreenAwake();
 }
 function pauseClock(fromHidden = false) {
   interrupted = fromHidden;
@@ -714,7 +765,11 @@ $('restart').addEventListener('click', () => {
   voice.cancel();
   show(setup, $('headline'));
 });
-window.addEventListener('pagehide', voice.cancel);
+window.addEventListener('pagehide', () => {
+  voice.cancel();
+  if (!session.hidden && clock?.status === 'running') pauseClock(true);
+  else stopScreenAwake();
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     voice.cancel();

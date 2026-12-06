@@ -65,3 +65,7 @@ Intenso añade ritmo controlado y pausas. Avanzado aumenta la palanca y ofrece c
 ## Accesos superiores
 
 Ajustar rutina y Plan de entrenamiento están debajo del título de Ejercicios. En Cinta aparece Ajustar rutina con audio. Cada acceso abre su diálogo y Atrás devuelve al selector o al recorrido desde el plan. [Diseño y pruebas](docs/specs/2026-12-05-top-route-actions-design.md)
+
+### Pantalla durante una sesión
+
+El temporizador visible solicita mantener la pantalla activa en ambos modos. No persiste el permiso, no altera la pausa al ocultarse y falla sin impedir el entrenamiento. [Diseño y criterios](docs/specs/2026-12-06-session-screen-design.md).

@@ -1,3 +1,4 @@
+import { verifyScreenAwake } from './browser-screen-awake.mjs';
 // @linked docs/specs/2026-12-05-entrena-en-casa-design.md
 // Optional developer-only smoke: use an installed Playwright without adding a site dependency.
 import { verifyTopActions } from './browser-top-actions.mjs';
@@ -471,6 +472,7 @@ try {
   }
   await verifyTopActions(browser, url);
   await verifyRoutes(browser, url);
+  await verifyScreenAwake(browser, url);
   await verifyLevels(browser, url);
   await verifyCalisthenics(browser, url);
   await verifyDefaultMusic(browser, url);
