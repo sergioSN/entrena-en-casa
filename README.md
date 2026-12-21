@@ -33,11 +33,14 @@ En **Cinta**, elige **Caminar** o **Caminar y trotar**, selecciona la duración 
 
 ## Desarrollo
 
-Sitio estático servido por GitHub Pages sin compilación. Para probarlo en local:
+GitHub Pages sirve el sitio sin compilarlo. Para abrirlo en local, ejecuta `python3 -m http.server 8000` en otra terminal.
+
+Las pruebas usan el ejecutor de Node y no requieren paquetes adicionales. Desde la raíz, con Node 22 y Corepack, puedes ejecutar lo siguiente.
 
 ```sh
-python3 -m http.server 8000
-npm test
+corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm test
 node --check app.mjs
 node --check sw.js
 # Con Playwright y Chromium disponibles:
