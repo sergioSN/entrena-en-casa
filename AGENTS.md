@@ -1,7 +1,7 @@
 # Entrena en casa
 
 Usa ai-de-harness en el SHA de `.harness-lock.json`. En Codex Cloud realiza la
-[comprobación explícita de arranque](https://github.com/sergioSN/opencode-harness/blob/e429e65ebe581e1d195b3e046e2c8f3256326ac9/docs/codex.md#inicio-explícito-de-cada-tarea-en-codex-cloud),
+[comprobación explícita de arranque](https://github.com/sergioSN/opencode-harness/blob/c2592c321099149ccae46f06a441e164ab88e745/docs/codex.md#inicio-explícito-de-cada-tarea-en-codex-cloud),
 lee AGENTS.md común y local, y usa `ship-change` cuando se aplique.
 
 - Es una app estática en español: sin dependencias de ejecución, cuentas, análisis de uso ni transmisión de datos personales.
